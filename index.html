@@ -31,7 +31,7 @@
       (function () {
         try {
           var s = JSON.parse(window.localStorage.getItem("ej-kyaalkulettr-state-v1") || "null");
-          if (s && (s.page === "result" || s.page === "category" || s.page === "aqiqah")) {
+          if (s && (s.page === "result" || s.page === "category")) {
             document.documentElement.classList.add("restoring");
             window.setTimeout(function () {
               document.documentElement.classList.remove("restoring");
@@ -111,76 +111,6 @@
       @keyframes pageReturn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
       .live-pill{transition:opacity .25s}
       body[data-page="input"] .live-pill{display:none}
-      /* three dot menu on the home screen */
-      .menu-wrap{position:relative;margin-left:auto;flex:none}
-      body:not([data-page="input"]) .menu-wrap{display:none}
-      .menu-btn{width:46px;height:46px;border-radius:50%;cursor:pointer;border:1px solid var(--line);
-        background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow-sm);
-        transition:background .15s,transform .1s}
-      .menu-btn:hover{background:var(--teal-soft)}
-      .menu-btn:active{transform:scale(.96)}
-      .menu-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(300px,86vw);
-        background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);
-        padding:8px;animation:pageIn .22s ease-out}
-      .menu-pop[hidden]{display:none}
-      .menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
-        border:0;background:transparent;border-radius:14px;padding:12px;min-height:58px;color:var(--ink)}
-      .menu-item:hover{background:var(--teal-soft)}
-      .menu-item .menu-ic{width:42px;height:42px;border-radius:13px;background:var(--teal-soft);
-        color:var(--teal-dark);display:grid;place-items:center;flex:none}
-      .menu-item strong{display:block;font-size:1.05rem;line-height:1.35}
-      .menu-item small{display:block;color:var(--muted);font-size:.88rem;line-height:1.4}
-      /* aqiqah page */
-      #pageAqiqah.active{animation:pageSlide .34s ease-out}
-      .aq-wrap{max-width:680px;margin:0 auto}
-      .aq-top{margin-bottom:14px}
-      .aq-head{display:flex;align-items:center;gap:14px;background:var(--card);
-        border-radius:22px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
-      .aq-head .aq-head-ic{width:50px;height:50px;border-radius:16px;background:var(--teal-soft);
-        color:var(--teal-dark);display:grid;place-items:center;flex:none}
-      .aq-head h2{font-size:1.4rem;font-weight:700}
-      .aq-head h2:focus{outline:none}
-      .aq-head p{margin:1px 0 0;color:var(--muted);font-size:.95rem}
-      .gender-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
-        background:#eef4f6;border-radius:999px;padding:4px;margin-top:6px}
-      .gender-row button{font-size:.98rem;font-weight:600;cursor:pointer;padding:9px 8px;min-height:44px;
-        border:0;border-radius:999px;background:transparent;color:var(--muted);
-        transition:background .15s,color .15s}
-      .gender-row button.active{background:#fff;color:var(--teal-dark);box-shadow:var(--shadow-sm)}
-      .aq-result{margin-top:16px;display:grid;gap:14px}
-      .aq-result[hidden]{display:none}
-      .aq-hero{background:var(--teal-dark);color:#fff;border-radius:24px;box-shadow:var(--shadow);padding:26px}
-      .aq-hero .aq-label{margin:0;color:#bfe6da;font-weight:700;font-size:.98rem}
-      .aq-hero .aq-hijri{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:700;line-height:1.35;margin-top:6px;overflow-wrap:break-word}
-      .aq-hero .aq-equiv{margin:8px 0 0;color:#d7efe7;font-size:1.02rem;line-height:1.6}
-      .aq-count{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:#fff;
-        color:var(--teal-dark);border-radius:999px;padding:8px 18px;font-weight:700;font-size:1.05rem}
-      .aq-count.today{background:var(--amber-soft);color:var(--amber)}
-      .aq-count.passed{background:rgba(255,255,255,.16);color:#fff}
-      .aq-rows{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:12px;display:grid;gap:10px}
-      .aq-alt-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-      .aq-alt{background:var(--card);border:2px solid transparent;border-radius:22px;
-        box-shadow:var(--shadow-sm);padding:18px;min-width:0}
-      .aq-alt.today{border-color:var(--teal);background:var(--teal-soft)}
-      .aq-alt.passed{opacity:.62}
-      .aq-alt h3{font-size:1.05rem;font-weight:700;color:var(--teal-dark)}
-      .aq-alt .aq-alt-hijri{font-size:1.32rem;font-weight:700;line-height:1.4;margin-top:7px;overflow-wrap:break-word}
-      .aq-alt p{margin:5px 0 0;color:var(--muted);font-size:.93rem;line-height:1.55}
-      .aq-alt .aq-alt-status{margin-top:11px;font-weight:700;color:var(--ink)}
-      .aq-all-passed{margin:12px 0 0;background:var(--amber-soft);color:#6d4d05;border-radius:18px;
-        padding:15px 18px;font-weight:600}
-      .aq-sunnah{list-style:none;margin:0;padding:12px;background:var(--card);border-radius:22px;
-        box-shadow:var(--shadow);display:grid;gap:10px}
-      .aq-sunnah li{display:flex;gap:13px;align-items:flex-start;background:#f4f8f9;
-        border-radius:16px;padding:14px 16px;min-width:0}
-      .aq-sunnah .aq-dot{width:34px;height:34px;border-radius:11px;background:var(--teal-soft);
-        color:var(--teal-dark);display:grid;place-items:center;flex:none}
-      .aq-sunnah strong{display:block;font-size:1.02rem;line-height:1.4}
-      .aq-sunnah span{color:var(--muted);font-size:.92rem;line-height:1.5}
-      .aq-note{margin:0;background:var(--amber-soft);color:#6d4d05;border-radius:18px;
-        padding:15px 18px;font-size:.94rem;line-height:1.65}
-      .aq-actions{display:flex;flex-wrap:wrap;gap:10px}
-      .aq-actions .copy-btn,.aq-actions .ghost-btn{flex:1 1 200px}
       .input-wrap{max-width:580px;margin:clamp(6px,5vh,52px) auto 0}
       .widget.input-card{padding:28px}
       .input-card h2{font-size:1.45rem}
@@ -488,7 +418,7 @@
       footer{margin-top:30px;color:var(--faint);font-size:.87rem;text-align:center;padding:0 12px}
 
       @media (prefers-reduced-motion:reduce){
-        .live-dot,.page.active,#pageResult.active,#pageCategory.active,#pageResult.returning,.menu-pop{animation:none}
+        .live-dot,.page.active,#pageResult.active,#pageCategory.active,#pageResult.returning{animation:none}
         .total-card,.list-row,.copy-btn,.ghost-btn,.cat-tile,.cat-tile .cat-open svg,.photocard-cta,
         .share-all-btn,.photocard .dl-btn,.photocard .card-share-btn,.photocard .preview-btn,
         .lb-actions button{transition:none}
@@ -533,10 +463,6 @@
         .lb-head strong{font-size:1.05rem}
         .lb-nav{width:44px;height:44px}
         .share-actions .copy-btn,.share-actions .ghost-btn{flex:1 1 100%}
-        .aq-head{padding:15px 16px;border-radius:19px}
-        .aq-head h2{font-size:1.22rem}
-        .aq-hero{padding:21px}
-        .aq-alt-grid{grid-template-columns:minmax(0,1fr)}
       }
     </style>
   <script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script></head>
@@ -548,17 +474,6 @@
           <p>আপনার বয়স, লাইভ। জন্ম তারিখ বসান, বাকি হিসাব নিজে নিজে চলবে</p>
         </div>
         <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>লাইভ</span>
-        <div class="menu-wrap">
-          <button class="menu-btn" id="menuBtn" type="button" aria-label="আরো অপশন" aria-haspopup="menu" aria-expanded="false" aria-controls="menuPop">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
-          </button>
-          <div class="menu-pop" id="menuPop" role="menu" hidden>
-            <button class="menu-item" id="menuAqiqah" type="button" role="menuitem">
-              <span class="menu-ic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 15.2A9.2 9.2 0 1 1 8.8 3.4a7.4 7.4 0 1 0 11.8 11.8Z"/></svg></span>
-              <span><strong>আকিকার তারিখ যাচাই</strong><small>হিজরি তারিখ অনুযায়ী নবজাতকের সপ্তম দিন</small></span>
-            </button>
-          </div>
-        </div>
       </header>
 
       <div class="page active" id="pageInput">
@@ -602,132 +517,6 @@
           </button>
           <p class="enter-hint">কিবোর্ডে Enter চাপলেও হিসাব আসবে</p>
           </form>
-        </div>
-      </div>
-
-      <div class="page" id="pageAqiqah" hidden>
-        <div class="aq-wrap">
-          <div class="aq-top">
-            <button class="ghost-btn back-btn" id="aqBackBtn" type="button">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 5.5 4 12l6.5 6.5"/></svg>
-              হোমে ফিরুন
-            </button>
-          </div>
-          <div class="aq-head">
-            <span class="aq-head-ic" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 15.2A9.2 9.2 0 1 1 8.8 3.4a7.4 7.4 0 1 0 11.8 11.8Z"/></svg></span>
-            <div>
-              <h2 id="aqTitle" tabindex="-1">আকিকার তারিখ যাচাই</h2>
-              <p>নবজাতকের জন্ম তারিখ বসান, হিজরি তারিখ অনুযায়ী সপ্তম দিনের হিসাব আসবে।</p>
-            </div>
-          </div>
-
-          <form class="widget input-card" id="aqForm" novalidate>
-            <h2>নবজাতকের জন্ম তারিখ</h2>
-            <p class="sub">জন্মের সময় জানা থাকলে সেটাও দিন। মাগরিবের পর জন্ম হলে হিজরি দিন বদলে যায়, সময় দিলে সেই হিসাব ধরা হবে।</p>
-            <div class="dob-row">
-              <div class="field">
-                <label for="aqDay">দিন</label>
-                <input id="aqDay" type="number" inputmode="numeric" min="1" max="31" aria-label="নবজাতকের জন্মের দিন" />
-              </div>
-              <div class="field">
-                <label for="aqMonth">মাস</label>
-                <input id="aqMonth" type="number" inputmode="numeric" min="1" max="12" aria-label="নবজাতকের জন্মের মাস" />
-              </div>
-              <div class="field">
-                <label for="aqYear">বছর</label>
-                <input id="aqYear" type="number" inputmode="numeric" min="1900" max="2100" aria-label="নবজাতকের জন্মের বছর" />
-              </div>
-              <div class="field time-field">
-                <label for="aqTime">জন্মের সময় (ঐচ্ছিক)</label>
-                <input id="aqTime" type="time" aria-label="নবজাতকের জন্মের সময়" />
-              </div>
-              <div class="field time-field">
-                <label id="aqGenderLabel">ছেলে না মেয়ে (ঐচ্ছিক)</label>
-                <div class="gender-row" role="group" aria-labelledby="aqGenderLabel">
-                  <button type="button" data-gender="unknown" class="active" aria-pressed="true">জানা নেই</button>
-                  <button type="button" data-gender="boy" aria-pressed="false">ছেলে</button>
-                  <button type="button" data-gender="girl" aria-pressed="false">মেয়ে</button>
-                </div>
-              </div>
-            </div>
-            <p class="example-note" id="aqExampleNote">আজকের তারিখ দেওয়া আছে। উপরে নবজাতকের জন্ম তারিখ বসান।</p>
-            <p class="error-note" id="aqError" role="alert"></p>
-            <button class="copy-btn submit-btn" type="submit">
-              আকিকার তারিখ দেখুন
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13.5 5.5 20 12l-6.5 6.5"/></svg>
-            </button>
-          </form>
-
-          <div class="aq-result num" id="aqResult" hidden aria-live="polite">
-            <div class="aq-hero">
-              <p class="aq-label" id="aqHeroLabel">সপ্তম দিনে আকিকা</p>
-              <div class="aq-hijri" id="aqHijriDate"></div>
-              <p class="aq-equiv" id="aqEquiv"></p>
-              <span class="aq-count" id="aqCountdown"></span>
-            </div>
-
-            <div class="aq-rows">
-              <div class="list-row"><span class="k"><strong>জন্মের হিজরি তারিখ</strong><span id="aqBirthNote"></span></span><span class="v" id="aqBirthHijri"></span></div>
-              <div class="list-row"><span class="k"><strong>জন্ম তারিখ</strong>ইংরেজি ও বাংলা পঞ্জিকায়</span><span class="v" id="aqBirthGreg"></span></div>
-              <div class="list-row"><span class="k"><strong>আজকের হিজরি তারিখ</strong>হিসাবি পঞ্জিকা অনুযায়ী</span><span class="v" id="aqTodayHijri"></span></div>
-            </div>
-
-            <div id="aqAltWrap" hidden>
-              <div class="sec-head">
-                <span class="sec-ic ic-teal" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
-                <h2>পরের দিনগুলোতেও আকিকা করা যায়</h2>
-              </div>
-              <p class="sec-sub">সপ্তম দিনে না হলে চতুর্দশ দিনে, তাতেও না হলে একবিংশ দিনে আকিকা করার কথা হাদিসে এসেছে।</p>
-              <div class="aq-alt-grid">
-                <article class="aq-alt" id="aqAlt14">
-                  <h3>চতুর্দশ দিন</h3>
-                  <div class="aq-alt-hijri" data-aq-hijri></div>
-                  <p data-aq-equiv></p>
-                  <p class="aq-alt-status" data-aq-status></p>
-                </article>
-                <article class="aq-alt" id="aqAlt21">
-                  <h3>একবিংশ দিন</h3>
-                  <div class="aq-alt-hijri" data-aq-hijri></div>
-                  <p data-aq-equiv></p>
-                  <p class="aq-alt-status" data-aq-status></p>
-                </article>
-              </div>
-              <p class="aq-all-passed" id="aqAllPassed" hidden>তিনটি দিনই পেরিয়ে গেছে। এখন যেকোনো দিন আকিকা করা যাবে, তবে আর দেরি না করাই ভালো।</p>
-            </div>
-
-            <div>
-              <div class="sec-head">
-                <span class="sec-ic ic-teal" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 15.2A9.2 9.2 0 1 1 8.8 3.4a7.4 7.4 0 1 0 11.8 11.8Z"/></svg></span>
-                <h2>সপ্তম দিনে যা যা করা সুন্নত</h2>
-              </div>
-              <p class="sec-sub">আকিকার দিনের সঙ্গে আরও কয়েকটি সুন্নত কাজ জড়িত।</p>
-              <ul class="aq-sunnah">
-                <li>
-                  <span class="aq-dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c4-2.4 7 2 12 0v8c-5 2-8-2.4-12 0"/></svg></span>
-                  <span><strong>আকিকা করা</strong><span id="aqGoatText">ছেলে হলে দুইটি, মেয়ে হলে একটি ছাগল।</span></span>
-                </li>
-                <li>
-                  <span class="aq-dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
-                  <span><strong>নাম রাখা</strong><span>সপ্তম দিনে সুন্দর একটি নাম রাখা।</span></span>
-                </li>
-                <li>
-                  <span class="aq-dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg></span>
-                  <span><strong>মাথা মুণ্ডন করা</strong><span>নবজাতকের মাথার চুল কামিয়ে ফেলা।</span></span>
-                </li>
-                <li>
-                  <span class="aq-dot" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M6 21h12M12 6v12M5 9l-2.4 5a3.8 3.8 0 0 0 4.8 0L5 9Zm14 0-2.4 5a3.8 3.8 0 0 0 4.8 0L19 9ZM4 9h16"/></svg></span>
-                  <span><strong>রুপা সদকা করা</strong><span>চুলের ওজনের সমান রুপা বা তার মূল্য সদকা করা।</span></span>
-                </li>
-              </ul>
-            </div>
-
-            <p class="aq-note">জন্মের দিন গণনায় আলেমদের মধ্যে মতভেদ আছে। এই হিসাব জন্মের দিনকে প্রথম দিন ধরে করা হয়েছে। সন্দেহ থাকলে স্থানীয় আলেমের কাছে জেনে নিন। চাঁদ দেখার উপর নির্ভর করে হিজরি তারিখ এক দিন এদিক ওদিক হতে পারে। হিজরি দিন মাগরিব থেকে শুরু হয়, তাই তারিখের আগের সন্ধ্যা থেকেই দিনটি শুরু ধরা হয়। মাগরিবের হিসাব ঢাকার আনুমানিক সূর্যাস্ত ধরে করা, এলাকাভেদে কয়েক মিনিট পার্থক্য হতে পারে।</p>
-
-            <div class="aq-actions">
-              <button class="copy-btn" id="aqCopyBtn" type="button">ফলাফল কপি করুন</button>
-              <button class="ghost-btn" id="aqBackBtn2" type="button">হোমে ফিরুন</button>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -1974,10 +1763,6 @@
          "cardLightbox","lbTitle","lbCount","lbClose","lbPrev","lbNext",
          "lbCanvas","lbDots","lbShare","lbDownload","lbStatus","lbStage",
          "pageInput","pageResult","dobForm","backBtn","resultTitle",
-         "menuBtn","menuPop","menuAqiqah","pageAqiqah","aqTitle","aqForm","aqDay","aqMonth","aqYear","aqTime",
-         "aqExampleNote","aqError","aqResult","aqHeroLabel","aqHijriDate","aqEquiv","aqCountdown",
-         "aqBirthNote","aqBirthHijri","aqBirthGreg","aqTodayHijri","aqAltWrap","aqAlt14","aqAlt21",
-         "aqAllPassed","aqGoatText","aqCopyBtn","aqBackBtn","aqBackBtn2",
          "eventsSub","eventsList","eventsSource",
          "polSub","polLeaders","polYear","polEconomy","polWorld"].forEach(function (id) { el[id] = $(id); });
 
@@ -2001,15 +1786,7 @@
               digitMode: digitMode,
               page: currentPage,
               category: currentCategory,
-              userEdited: userEdited,
-              aqiqah: {
-                day: el.aqDay ? el.aqDay.value : "",
-                month: el.aqMonth ? el.aqMonth.value : "",
-                year: el.aqYear ? el.aqYear.value : "",
-                time: el.aqTime ? el.aqTime.value : "",
-                gender: (typeof aqiqahGender === "string") ? aqiqahGender : "unknown",
-                edited: (typeof aqiqahEdited === "boolean") ? aqiqahEdited : false
-              }
+              userEdited: userEdited
             }));
           } catch (e) { /* storage unavailable: keep working without it */ }
         }
@@ -2761,275 +2538,10 @@
           el.digitEn.classList.toggle("active", mode === "en");
           lastSecond = -1;
           renderCalendars();
-          if (el.pageAqiqah && !el.pageAqiqah.hidden) renderAqiqah(false);
           saveState();
         }
         el.digitBn.addEventListener("click", function () { setDigitMode("bn"); });
         el.digitEn.addEventListener("click", function () { setDigitMode("en"); });
-
-        /* ---------- Aqiqah date check, by the Hijri calendar ----------
-           The day of birth counts as the first day, so the seventh day
-           is six Hijri days after the Hijri date of birth. A Hijri day
-           begins at sunset, so a baby born after Maghrib belongs to
-           the next Hijri date; the birth time, when given, is compared
-           with the approximate sunset in Dhaka. The fourteenth and
-           twenty first days are shown once the seventh day has passed. */
-        var aqiqahGender = "unknown";
-        var aqiqahEdited = false;
-        var aqiqahSummary = "";
-        var lastAqiqahKey = "";
-
-        function aqDayNum(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / 86400000); }
-        function aqDateOf(dayNum) { return new Date(dayNum * 86400000); }
-        function aqHijriTextAt(dayNum) {
-          var dt = aqDateOf(dayNum);
-          return hijriDateText(hijriFromGregYMD(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()));
-        }
-        function aqEquivText(dayNum) {
-          var dt = aqDateOf(dayNum);
-          var y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
-          return WEEKDAYS[dt.getUTCDay()] + ", " + gregDateStr(y, m, d) +
-            "। বাংলা " + banglaDateText(gregToBangla(y, m, d));
-        }
-        function aqStatusText(diff, todayText) {
-          if (diff > 1) return "আর " + conv(diff) + " দিন বাকি";
-          if (diff === 1) return "আগামীকাল";
-          if (diff === 0) return todayText;
-          if (diff === -1) return "গতকাল ছিল";
-          return conv(-diff) + " দিন আগে ছিল";
-        }
-        /* Approximate sunset in Dhaka, in minutes after local midnight,
-           from the standard solar position approximation. */
-        function aqSunsetMinutes(y, m, d) {
-          var lat = 23.8103 * Math.PI / 180;
-          var lon = 90.4125;
-          var start = Date.UTC(y, 0, 0);
-          var doy = Math.floor((Date.UTC(y, m - 1, d) - start) / 86400000);
-          var gamma = 2 * Math.PI / 365 * (doy - 1);
-          var eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) -
-            0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
-          var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) -
-            0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) -
-            0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
-          var cosHa = Math.cos(90.833 * Math.PI / 180) / (Math.cos(lat) * Math.cos(decl)) -
-            Math.tan(lat) * Math.tan(decl);
-          cosHa = Math.max(-1, Math.min(1, cosHa));
-          var ha = Math.acos(cosHa) * 180 / Math.PI;
-          return 720 - 4 * lon - eqTime + 4 * ha + 360;
-        }
-        function aqCurrentDayNum(now) {
-          var base = aqDayNum(now.getFullYear(), now.getMonth() + 1, now.getDate());
-          var minutes = now.getHours() * 60 + now.getMinutes();
-          var sunset = aqSunsetMinutes(now.getFullYear(), now.getMonth() + 1, now.getDate());
-          return minutes >= sunset ? base + 1 : base;
-        }
-        function renderAqiqah(showError) {
-          var d = parseInt(el.aqDay.value, 10);
-          var m = parseInt(el.aqMonth.value, 10);
-          var y = parseInt(el.aqYear.value, 10);
-          function fail(msg) {
-            el.aqResult.hidden = true;
-            if (showError) {
-              el.aqError.textContent = msg;
-              el.aqError.classList.add("show");
-            }
-            return false;
-          }
-          if (!d || !m || !y || String(el.aqYear.value).length < 4) {
-            return fail("দিন, মাস আর বছর ঠিকমতো বসান। যেমন দিন ১৫, মাস ৮, বছর ২০২৬।");
-          }
-          if (m < 1 || m > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) {
-            return fail("তারিখটা ঠিক নেই। দিন ১ থেকে ৩১ আর মাস ১ থেকে ১২ এর মধ্যে হবে।");
-          }
-          var candidate = new Date(y, m - 1, d);
-          if (candidate.getFullYear() !== y || candidate.getMonth() !== m - 1 || candidate.getDate() !== d) {
-            return fail("এই তারিখটা ক্যালেন্ডারে নেই। মাসের দিন সংখ্যা মিলিয়ে আবার বসান।");
-          }
-          var timeGiven = /^\d{2}:\d{2}$/.test(el.aqTime.value || "");
-          var birthMinutes = 0;
-          if (timeGiven) {
-            var tp = el.aqTime.value.split(":");
-            birthMinutes = parseInt(tp[0], 10) * 60 + parseInt(tp[1], 10);
-            candidate.setHours(parseInt(tp[0], 10), parseInt(tp[1], 10), 0, 0);
-          }
-          if (candidate.getTime() > Date.now()) {
-            return fail("জন্ম তারিখ ভবিষ্যতের হতে পারে না। তারিখটা আবার দেখুন।");
-          }
-          el.aqError.classList.remove("show");
-          if (aqiqahEdited) el.aqExampleNote.style.display = "none";
-
-          var afterSunset = timeGiven && birthMinutes >= aqSunsetMinutes(y, m, d);
-          var base = aqDayNum(y, m, d) + (afterSunset ? 1 : 0);
-          var now = new Date();
-          var todayBase = aqCurrentDayNum(now);
-          lastAqiqahKey = String(todayBase);
-          var seventh = base + 6, fourteenth = base + 13, twentyFirst = base + 20;
-          var diff7 = seventh - todayBase;
-          var diff14 = fourteenth - todayBase;
-          var diff21 = twentyFirst - todayBase;
-
-          el.aqHeroLabel.textContent = diff7 < 0 ? "সপ্তম দিন পেরিয়ে গেছে" : "সপ্তম দিনে আকিকা";
-          el.aqHijriDate.textContent = aqHijriTextAt(seventh);
-          el.aqEquiv.textContent = aqEquivText(seventh);
-          el.aqCountdown.textContent = aqStatusText(diff7, "আজই আকিকার দিন");
-          el.aqCountdown.className = "aq-count" + (diff7 === 0 ? " today" : diff7 < 0 ? " passed" : "");
-
-          el.aqBirthHijri.textContent = aqHijriTextAt(base);
-          el.aqBirthNote.textContent = afterSunset
-            ? "মাগরিবের পর জন্ম বলে পরের হিজরি দিন ধরা হয়েছে"
-            : timeGiven
-              ? "জন্মের দিনকেই প্রথম দিন ধরা হয়েছে"
-              : "সময় দেওয়া হয়নি বলে জন্মের দিনকেই প্রথম দিন ধরা হয়েছে";
-          el.aqBirthGreg.innerHTML = gregDateStr(y, m, d) +
-            "<small>" + banglaDateText(gregToBangla(y, m, d)) + "</small>";
-          el.aqTodayHijri.textContent = aqHijriTextAt(todayBase);
-
-          el.aqAltWrap.hidden = diff7 >= 0;
-          [[el.aqAlt14, fourteenth, diff14], [el.aqAlt21, twentyFirst, diff21]].forEach(function (item) {
-            var card = item[0];
-            card.querySelector("[data-aq-hijri]").textContent = aqHijriTextAt(item[1]);
-            card.querySelector("[data-aq-equiv]").textContent = aqEquivText(item[1]);
-            card.querySelector("[data-aq-status]").textContent = aqStatusText(item[2], "আজই এই দিন");
-            card.className = "aq-alt" + (item[2] === 0 ? " today" : item[2] < 0 ? " passed" : "");
-          });
-          el.aqAllPassed.hidden = !(diff21 < 0);
-
-          el.aqGoatText.textContent = aqiqahGender === "boy"
-            ? "ছেলে বলে দুইটি ছাগল।"
-            : aqiqahGender === "girl"
-              ? "মেয়ে বলে একটি ছাগল।"
-              : "ছেলে হলে দুইটি, মেয়ে হলে একটি ছাগল।";
-
-          aqiqahSummary =
-            "BornStory: আকিকার তারিখ\n" +
-            "জন্মের হিজরি তারিখ: " + aqHijriTextAt(base) + "\n" +
-            "সপ্তম দিনে আকিকা: " + aqHijriTextAt(seventh) + "\n" +
-            aqEquivText(seventh) + "\n" +
-            aqStatusText(diff7, "আজই আকিকার দিন");
-          if (diff7 < 0) {
-            aqiqahSummary +=
-              "\nচতুর্দশ দিন: " + aqHijriTextAt(fourteenth) + ", " + aqEquivText(fourteenth) +
-              " (" + aqStatusText(diff14, "আজই এই দিন") + ")" +
-              "\nএকবিংশ দিন: " + aqHijriTextAt(twentyFirst) + ", " + aqEquivText(twentyFirst) +
-              " (" + aqStatusText(diff21, "আজই এই দিন") + ")";
-          }
-          el.aqResult.hidden = false;
-          return true;
-        }
-        function setAqiqahGender(gender) {
-          aqiqahGender = gender;
-          Array.prototype.forEach.call(document.querySelectorAll(".gender-row button[data-gender]"), function (btn) {
-            var active = btn.getAttribute("data-gender") === gender;
-            btn.classList.toggle("active", active);
-            btn.setAttribute("aria-pressed", active ? "true" : "false");
-          });
-        }
-        Array.prototype.forEach.call(document.querySelectorAll(".gender-row button[data-gender]"), function (btn) {
-          btn.addEventListener("click", function () {
-            aqiqahEdited = true;
-            setAqiqahGender(btn.getAttribute("data-gender"));
-            renderAqiqah(false);
-            saveState();
-          });
-        });
-        ["aqDay", "aqMonth", "aqYear", "aqTime"].forEach(function (id) {
-          el[id].addEventListener("input", function () {
-            aqiqahEdited = true;
-            renderAqiqah(false);
-            saveState();
-          });
-          el[id].addEventListener("change", function () {
-            aqiqahEdited = true;
-            renderAqiqah(false);
-            saveState();
-          });
-        });
-        el.aqForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          aqiqahEdited = true;
-          if (renderAqiqah(true)) {
-            saveState();
-            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            el.aqResult.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-          }
-        });
-        el.aqCopyBtn.addEventListener("click", function () {
-          if (!aqiqahSummary) return;
-          copyText(aqiqahSummary).then(function () {
-            el.aqCopyBtn.textContent = "কপি হয়েছে";
-            setTimeout(function () { el.aqCopyBtn.textContent = "ফলাফল কপি করুন"; }, 2000);
-          });
-        });
-        /* Keep the countdown honest if the page stays open past Maghrib. */
-        setInterval(function () {
-          if (el.pageAqiqah.hidden || el.aqResult.hidden) return;
-          if (String(aqCurrentDayNum(new Date())) !== lastAqiqahKey) renderAqiqah(false);
-        }, 60000);
-
-        /* Three dot menu on the home screen, and the aqiqah page flow. */
-        function closeMenu() {
-          el.menuPop.hidden = true;
-          el.menuBtn.setAttribute("aria-expanded", "false");
-        }
-        el.menuBtn.addEventListener("click", function () {
-          var open = el.menuPop.hidden;
-          el.menuPop.hidden = !open;
-          el.menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-          if (open) el.menuAqiqah.focus({ preventScroll: true });
-        });
-        document.addEventListener("click", function (e) {
-          if (!el.menuPop.hidden && !el.menuBtn.parentNode.contains(e.target)) closeMenu();
-        });
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && !el.menuPop.hidden) {
-            closeMenu();
-            el.menuBtn.focus({ preventScroll: true });
-          }
-        });
-        function openAqiqah(restoring) {
-          closeMenu();
-          el.pageInput.hidden = true;
-          el.pageResult.hidden = true;
-          var pageCategory = document.getElementById("pageCategory");
-          if (pageCategory) pageCategory.hidden = true;
-          el.pageAqiqah.hidden = false;
-          el.pageAqiqah.classList.remove("active");
-          if (!restoring) {
-            void el.pageAqiqah.offsetWidth;
-            el.pageAqiqah.classList.add("active");
-          }
-          document.body.setAttribute("data-page", "aqiqah");
-          currentPage = "aqiqah";
-          currentCategory = null;
-          saveState();
-          renderAqiqah(false);
-          window.scrollTo(0, 0);
-          if (!restoring) el.aqTitle.focus({ preventScroll: true });
-        }
-        function closeAqiqah() {
-          el.pageAqiqah.hidden = true;
-          el.pageAqiqah.classList.remove("active");
-          el.pageInput.hidden = false;
-          el.pageInput.classList.remove("active");
-          void el.pageInput.offsetWidth;
-          el.pageInput.classList.add("active");
-          document.body.setAttribute("data-page", "input");
-          currentPage = "input";
-          currentCategory = null;
-          saveState();
-          window.scrollTo(0, 0);
-          el.menuBtn.focus({ preventScroll: true });
-        }
-        el.menuAqiqah.addEventListener("click", function () { openAqiqah(false); });
-        el.aqBackBtn.addEventListener("click", closeAqiqah);
-        el.aqBackBtn2.addEventListener("click", closeAqiqah);
-        /* Start from today's date; a saved visit overwrites this below. */
-        (function () {
-          var now = new Date();
-          el.aqDay.value = now.getDate();
-          el.aqMonth.value = now.getMonth() + 1;
-          el.aqYear.value = now.getFullYear();
-        })();
 
         el.copyBtn.addEventListener("click", function () {
           if (!birth) return;
@@ -5293,8 +4805,6 @@
         function showPage(result) {
           el.pageInput.hidden = result;
           el.pageResult.hidden = !result;
-          el.pageAqiqah.hidden = true;
-          el.pageAqiqah.classList.remove("active");
           document.body.setAttribute("data-page", result ? "result" : "input");
           var shown = result ? el.pageResult : el.pageInput;
           shown.classList.remove("active");
@@ -5357,23 +4867,9 @@
             el.digitEn.classList.toggle("active", digitMode === "en");
           }
           userEdited = !!savedState.userEdited;
-          if (savedState.aqiqah && typeof savedState.aqiqah === "object") {
-            var aq = savedState.aqiqah;
-            if (/^\d{1,2}$/.test(aq.day || "")) el.aqDay.value = aq.day;
-            if (/^\d{1,2}$/.test(aq.month || "")) el.aqMonth.value = aq.month;
-            if (/^\d{4}$/.test(aq.year || "")) el.aqYear.value = aq.year;
-            if (/^\d{2}:\d{2}$/.test(aq.time || "")) el.aqTime.value = aq.time;
-            if (aq.gender === "boy" || aq.gender === "girl" || aq.gender === "unknown") {
-              setAqiqahGender(aq.gender);
-            }
-            aqiqahEdited = !!aq.edited;
-            if (aqiqahEdited) el.aqExampleNote.style.display = "none";
-          }
         }
         var restoredOk = readInput(false);
-        if (savedState && savedState.page === "aqiqah") {
-          openAqiqah(true);
-        } else if (savedState && restoredOk &&
+        if (savedState && restoredOk &&
             (savedState.page === "result" || savedState.page === "category")) {
           currentPage = savedState.page;
           currentCategory = savedState.page === "category" ? (savedState.category || null) : null;
