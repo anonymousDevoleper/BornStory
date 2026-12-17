@@ -89,7 +89,7 @@
          not flash the start page first. The timeout is a safety net. */
       (function () {
         try {
-          var s = JSON.parse(window.localStorage.getItem("ej-kyaalkulettr-state-v1") || "null");
+          var s = JSON.parse(window.sessionStorage.getItem("ej-kyaalkulettr-state-v1") || "null");
           if (s && (s.page === "result" || s.page === "category")) {
             document.documentElement.classList.add("restoring");
             window.setTimeout(function () {

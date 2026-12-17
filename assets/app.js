@@ -852,15 +852,16 @@
 
         /* ---------- Remember where the user was, across refreshes ----------
            Name, birth date and time, digit style, and the current page
-           (input, result, or the open category) are kept in localStorage
+           (input, result, or the open category) are kept in sessionStorage for this tab session only
            and restored on load. If storage is unavailable or blocked,
            every call quietly does nothing and the page behaves as before. */
         var STORAGE_KEY = "ej-kyaalkulettr-state-v1";
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         var currentPage = "input";
         var currentCategory = null;
         function saveState() {
           try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
               v: 1,
               name: (el.inName && el.inName.value) || "",
               day: el.inDay.value,
@@ -876,7 +877,7 @@
         }
         function loadState() {
           try {
-            var s = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
+            var s = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) || "null");
             return (s && typeof s === "object") ? s : null;
           } catch (e) {
             return null;
