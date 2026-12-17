@@ -842,8 +842,9 @@
               </button>
               <button class="ghost-btn" id="downloadAllBtn" type="button">১০টা কার্ড আলাদা ছবি হিসেবে ডাউনলোড করুন</button>
               <button class="ghost-btn" id="downloadZipBtn" type="button">১০টা কার্ড এক ZIP ফাইলে ডাউনলোড করুন</button>
+              <button class="ghost-btn" id="downloadPdfBtn" type="button">১০টা কার্ডের PDF ডাউনলোড করুন</button>
               <button class="ghost-btn" id="shareBtn" type="button">কার্ডগুলো আবার বানান</button>
-              <p class="card-status">আলাদা ছবির বাটনে ১০টা ছবি একটার পর একটা আলাদা PNG ফাইল হিসেবে নামবে, ব্রাউজার একাধিক ডাউনলোডের অনুমতি চাইলে অনুমতি দিন। চাইলে এক ZIP ফাইলেও সবগুলো নেওয়া যাবে।</p>
+              <p class="card-status">আলাদা ছবির বাটনে ১০টা ছবি একটার পর একটা আলাদা PNG ফাইল হিসেবে নামবে, ব্রাউজার একাধিক ডাউনলোডের অনুমতি চাইলে অনুমতি দিন। চাইলে এক ZIP ফাইলে, অথবা প্রতি পেজে ১টা করে কার্ডসহ এক PDF ফাইলেও সবগুলো নেওয়া যাবে।</p>
               <p class="card-status" id="cardStatus" role="status"></p>
             </div>
             <div class="caption-box">
@@ -1741,7 +1742,7 @@
          "heartbeats","breaths","sleepTime","copyBtn","digitBn","digitEn",
          "earthOrbits","earthDistance","earthSpins","planetList","moonCanvas","moonName","moonSub","moonExtra",
          "peopleSub","peopleList","peopleLinks","priceSub","priceList","milestoneList",
-         "shareBtn","shareAllBtn","downloadAllBtn","downloadZipBtn","captionText",
+         "shareBtn","shareAllBtn","downloadAllBtn","downloadZipBtn","downloadPdfBtn","captionText",
          "cardStatus","photocardGrid","inName","cardName",
          "cardLightbox","lbTitle","lbCount","lbClose","lbPrev","lbNext",
          "lbCanvas","lbDots","lbShare","lbDownload","lbStatus","lbStage",
@@ -4292,6 +4293,7 @@
         function setDownloadButtonsDisabled(disabled, includeShare) {
           if (el.downloadAllBtn) el.downloadAllBtn.disabled = disabled;
           if (el.downloadZipBtn) el.downloadZipBtn.disabled = disabled;
+          if (el.downloadPdfBtn) el.downloadPdfBtn.disabled = disabled;
           if (includeShare && el.shareAllBtn) el.shareAllBtn.disabled = disabled;
         }
         var downloadingAll = false;
@@ -4389,6 +4391,108 @@
             setCardStatus("ZIP ফাইলটা ডাউনলোড হয়েছে। ফাইলটা খুললেই ১০টা ছবি পাবেন।");
           }).catch(function () {
             setCardStatus("ZIP ডাউনলোড হয়নি। আলাদা ছবির বাটনে চাপ দিন, অথবা কার্ডগুলো একটা একটা করে ডাউনলোড করুন।");
+          }).then(function () {
+            downloadingAll = false;
+            setDownloadButtonsDisabled(false, true);
+          });
+        }
+
+        /* One PDF with all ten cards, one card per page. Like the ZIP
+           above, the file is assembled by hand: each card canvas is
+           encoded as a JPEG and embedded as a DCTDecode image stream,
+           full bleed on a 432 by 540 point page (the card's 4:5 ratio),
+           so no library is needed and the text stays sharp. */
+        function canvasJpegBlob(canvas) {
+          return new Promise(function (resolve) {
+            if (canvas.toBlob) canvas.toBlob(function (b) { resolve(b); }, "image/jpeg", 0.92);
+            else {
+              var parts = canvas.toDataURL("image/jpeg", 0.92).split(",");
+              var bin = atob(parts[1]);
+              var arr = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              resolve(new Blob([arr], { type: "image/jpeg" }));
+            }
+          });
+        }
+        function makePdf(images) {
+          var pageW = 432, pageH = 540;
+          var enc = new TextEncoder();
+          var chunks = [], offsets = [], length = 0;
+          function push(bytes) { chunks.push(bytes); length += bytes.length; }
+          function pushText(text) { push(enc.encode(text)); }
+          function beginObject(id) {
+            offsets[id] = length;
+            pushText(id + " 0 obj\n");
+          }
+          var kids = images.map(function (img, i) { return (3 + i * 3) + " 0 R"; }).join(" ");
+          pushText("%PDF-1.4\n");
+          beginObject(1);
+          pushText("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+          beginObject(2);
+          pushText("<< /Type /Pages /Kids [" + kids + "] /Count " + images.length + " >>\nendobj\n");
+          images.forEach(function (img, i) {
+            var pageId = 3 + i * 3, contentId = pageId + 1, imageId = pageId + 2;
+            beginObject(pageId);
+            pushText("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] " +
+              "/Resources << /XObject << /Im0 " + imageId + " 0 R >> >> " +
+              "/Contents " + contentId + " 0 R >>\nendobj\n");
+            var stream = "q " + pageW + " 0 0 " + pageH + " 0 0 cm /Im0 Do Q\n";
+            beginObject(contentId);
+            pushText("<< /Length " + stream.length + " >>\nstream\n" + stream + "endstream\nendobj\n");
+            beginObject(imageId);
+            pushText("<< /Type /XObject /Subtype /Image /Width " + img.width +
+              " /Height " + img.height + " /ColorSpace /DeviceRGB " +
+              "/BitsPerComponent 8 /Filter /DCTDecode /Length " + img.bytes.length +
+              " >>\nstream\n");
+            push(img.bytes);
+            pushText("\nendstream\nendobj\n");
+          });
+          var xrefStart = length;
+          var count = 3 + images.length * 3;
+          var xref = "xref\n0 " + count + "\n0000000000 65535 f \n";
+          for (var id = 1; id < count; id++) {
+            var off = String(offsets[id]);
+            while (off.length < 10) off = "0" + off;
+            xref += off + " 00000 n \n";
+          }
+          xref += "trailer\n<< /Size " + count + " /Root 1 0 R >>\n" +
+            "startxref\n" + xrefStart + "\n%%EOF\n";
+          pushText(xref);
+          return new Blob(chunks, { type: "application/pdf" });
+        }
+        function downloadPdfCards() {
+          if (!birth || downloadingAll) return;
+          downloadingAll = true;
+          setDownloadButtonsDisabled(true, true);
+          setCardStatus("১০টা কার্ড এক PDF ফাইলে সাজানো হচ্ছে...");
+          buildPhotoCardGrid();
+          ensureCardAssets().then(function () {
+            var data = collectCardData();
+            var images = [];
+            var chain = Promise.resolve();
+            CARD_DEFS.forEach(function (def, index) {
+              chain = chain.then(function () {
+                setCardStatus("PDF বানানো হচ্ছে: " + conv(index + 1) + " / " +
+                  conv(CARD_DEFS.length) + " কার্ড...");
+                drawCard(cardCanvases[def.id], def, index, data);
+                return canvasJpegBlob(cardCanvases[def.id]);
+              }).then(function (blob) {
+                if (!blob) throw new Error("card image failed");
+                return blob.arrayBuffer();
+              }).then(function (buf) {
+                images.push({
+                  bytes: new Uint8Array(buf),
+                  width: cardCanvases[def.id].width,
+                  height: cardCanvases[def.id].height
+                });
+              });
+            });
+            return chain.then(function () { return makePdf(images); });
+          }).then(function (pdf) {
+            saveBlob(pdf, "bornstory-cards.pdf");
+            setCardStatus("PDF ফাইলটা ডাউনলোড হয়েছে। প্রতি পেজে ১টা করে মোট ১০টা কার্ড আছে।");
+          }).catch(function () {
+            setCardStatus("PDF ডাউনলোড হয়নি। ZIP ফাইলে বা কার্ডগুলো একটা একটা করে ডাউনলোড করুন।");
           }).then(function () {
             downloadingAll = false;
             setDownloadButtonsDisabled(false, true);
@@ -4666,6 +4770,7 @@
         el.shareBtn.addEventListener("click", renderPhotoCards);
         el.downloadAllBtn.addEventListener("click", downloadAllCards);
         if (el.downloadZipBtn) el.downloadZipBtn.addEventListener("click", downloadZipCards);
+        if (el.downloadPdfBtn) el.downloadPdfBtn.addEventListener("click", downloadPdfCards);
         if (el.shareAllBtn) el.shareAllBtn.addEventListener("click", shareAllCards);
         [el.inName, el.cardName].forEach(function (input) {
           if (!input) return;
