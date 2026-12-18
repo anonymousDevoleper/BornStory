@@ -710,6 +710,12 @@
             <small>জন্মের সময় রাষ্ট্রপতি, প্রধানমন্ত্রী, দল আর দেশের অবস্থা</small>
             <span class="cat-open"><span class="cat-open-text">দেখুন</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
           </button>
+          <button class="cat-tile c-leaf" type="button" data-cat="shastho" aria-controls="panel-shastho">
+            <span class="cat-ic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/><path d="M4 12h4l1.5-3 3 6 1.5-3h6"/></svg></span>
+            <strong>স্বাস্থ্য চেকআপ</strong>
+            <small>বয়স অনুযায়ী রুটিন চেকআপের সাধারণ পরামর্শ</small>
+            <span class="cat-open"><span class="cat-open-text">দেখুন</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
+          </button>
           <button class="cat-tile c-teal" type="button" data-cat="share" aria-controls="panel-share">
             <span class="cat-ic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m5 19 5-5 3 3 2.5-2.5L20 19"/></svg></span>
             <strong>ফটোকার্ড</strong>
@@ -920,6 +926,29 @@
         </section>
         <div class="cat-back-row"><button class="ghost-btn cat-back" type="button">ফলাফলে ফিরুন</button></div>
       </div>
+
+      <div class="cat-panel" id="panel-shastho" hidden>
+        <section>
+          <div class="sec-head">
+            <span class="sec-ic ic-leaf" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/><path d="M4 12h4l1.5-3 3 6 1.5-3h6"/></svg></span>
+            <h2>বয়স অনুযায়ী রুটিন স্বাস্থ্য চেকআপ</h2>
+          </div>
+          <p class="sec-sub" id="healthSub"></p>
+          <div class="list-card num" id="healthList"></div>
+          <p class="note-line"><strong>গুরুত্বপূর্ণ:</strong> এটা সাধারণ তথ্য, চিকিৎসা পরামর্শ নয় এবং রোগ নির্ণয় নয়। কোন পরীক্ষা আপনার জন্য দরকার, কতদিন পর পর, তা পরিবারের ইতিহাস, ওজন, ধূমপান, আগের রোগ ও ওষুধ দেখে ডাক্তার ঠিক করবেন। উপসর্গ থাকলে বয়সের অপেক্ষা না করে ডাক্তার দেখান।</p>
+        </section>
+        <section>
+          <div class="sec-head"><span class="sec-ic ic-rose" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2.5 20h19Z"/><path d="M12 10v5M12 18h.01"/></svg></span><h2>যে লক্ষণে দেরি করবেন না</h2></div>
+          <div class="list-card num" id="healthWarning"></div>
+        </section>
+        <section>
+          <div class="sec-head"><span class="sec-ic ic-teal" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5 10 17.5 19 7"/></svg></span><h2>প্রতিদিনের অভ্যাস</h2></div>
+          <div class="list-card num" id="healthLifestyle"></div>
+          <p class="note-line">সূত্রের ভিত্তি: WHO ও বাংলাদেশের জাতীয় অসংক্রামক রোগ কর্মসূচির সাধারণ দিকনির্দেশনা, USPSTF স্ক্রিনিং সুপারিশ এবং CDC প্রাপ্তবয়স্ক টিকার সময়সূচি। বাংলাদেশে সরকারি কমিউনিটি ক্লিনিক ও উপজেলা স্বাস্থ্য কমপ্লেক্সের NCD কর্নারে সাধারণত ৪০ বছর থেকে রক্তচাপ ও ডায়াবেটিস স্ক্রিনিংয়ে জোর দেওয়া হয়। টিকা ও স্ক্রিনিংয়ের প্রাপ্যতা এলাকা অনুযায়ী বদলাতে পারে, স্থানীয় চিকিৎসকের সঙ্গে মিলিয়ে নিন।</p>
+        </section>
+        <div class="cat-back-row"><button class="ghost-btn cat-back" type="button">ফলাফলে ফিরুন</button></div>
+      </div>
+
 
       <div class="cat-panel" id="panel-share" hidden>
         <section>
