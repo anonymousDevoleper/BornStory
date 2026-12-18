@@ -1687,6 +1687,7 @@
         var cardButtons = {};
         var cardShareButtons = {};
         var cardPreviewControls = {};
+        var cardTitleEls = {};
         /* BornStory logo for the photo card header, drawn straight on the
            card background with no plate behind it. Light cards take the
            deep green lettering (same file as the page header, usually
@@ -1713,6 +1714,24 @@
         function cardName() {
           var n = (el.cardName && el.cardName.value) || (el.inName && el.inName.value) || "";
           return n.trim().slice(0, 40);
+        }
+        /* Bengali possessive for the main card: vowel sound ending takes
+           র (রহিমা -> রহিমার, রাফি -> রাফির), consonant ending takes এর
+           (সায়েম -> সায়েমের, নিলয় -> নিলয়ের). Latin names take এর
+           as a separate word. No name keeps আমার বয়স. */
+        function possessiveName(name) {
+          name = String(name || "").trim();
+          if (!name) return "";
+          var last = name.charAt(name.length - 1);
+          if (/[A-Za-z0-9]/.test(last)) return name + " এর";
+          if ("ািীুূৃেৈোৌ".indexOf(last) >= 0) return name + "র";
+          if ("অআইঈউঊঋএঐওঔ".indexOf(last) >= 0) return name + "র";
+          return name + "ের";
+        }
+        function cardTitle(def) {
+          if (def.id !== "main") return def.title;
+          var n = cardName();
+          return n ? possessiveName(n) + " বয়স" : "আমার বয়স";
         }
         function collectCardData() {
           var now = new Date();
@@ -1793,25 +1812,40 @@
           };
         }
 
-        /* Photo card type: Ruposhi Bangla has only regular and bold, so every
-           weight request maps to one of those two. No synthetic bold.
-           Hind Siliguri stays in the stack for Latin letters and symbols
-           that Ruposhi Bangla does not carry. */
+        /* Photo card type: Ruposhi Bangla UI Uni (regular, bold, italic and
+           bold italic supplied by Mu). Cards use regular and bold, loaded
+           on demand from assets/font-regular.css and assets/font-bold.css
+           so the first page stays light. Hind Siliguri stays in the stack
+           as Latin fallback. */
         function cFont(weight, size) {
           var w = weight >= 600 ? 700 : 400;
-          return w + " " + size + 'px "Ruposhi Bangla","Hind Siliguri","Noto Sans Bengali",sans-serif';
+          return w + " " + size + 'px "Ruposhi Bangla UI Uni","Hind Siliguri","Noto Sans Bengali",sans-serif';
         }
         var cardFontsPromise = null;
+        function loadFontCss(href) {
+          return new Promise(function (resolve) {
+            var l = document.createElement("link");
+            l.rel = "stylesheet"; l.href = href;
+            l.onload = function () { resolve(); };
+            l.onerror = function () { resolve(); };
+            document.head.appendChild(l);
+          });
+        }
         function ensureCardFonts() {
           if (cardFontsPromise) return cardFontsPromise;
           if (!document.fonts || !document.fonts.load) return Promise.resolve();
           var sample = "বয়স জন্ম ০১২৩৪৫৬৭৮৯";
           cardFontsPromise = Promise.all([
-            document.fonts.load('400 40px "Ruposhi Bangla"', sample),
-            document.fonts.load('700 40px "Ruposhi Bangla"', sample),
-            document.fonts.load('400 40px "Hind Siliguri"', "Age 0123456789"),
-            document.fonts.load('700 40px "Hind Siliguri"', "Age 0123456789")
-          ]).then(function () { return document.fonts.ready; })
+            loadFontCss("assets/font-regular.css"),
+            loadFontCss("assets/font-bold.css")
+          ]).then(function () {
+            return Promise.all([
+              document.fonts.load('400 40px "Ruposhi Bangla UI Uni"', sample),
+              document.fonts.load('700 40px "Ruposhi Bangla UI Uni"', sample),
+              document.fonts.load('400 40px "Hind Siliguri"', "Age 0123456789"),
+              document.fonts.load('700 40px "Hind Siliguri"', "Age 0123456789")
+            ]);
+          }).then(function () { return document.fonts.ready; })
             .catch(function () { cardFontsPromise = null; });
           return cardFontsPromise;
         }
@@ -2471,7 +2505,7 @@
           ctx.textAlign = "center";
           ctx.fillText(pillText, W - CARD_X - pillW / 2, 94);
           /* title, rule, subtitle: all left aligned on the margin */
-          fitText(ctx, def.title, CARD_X, 188, 700, 72, def.deep, "left", CARD_W, 44);
+          fitText(ctx, cardTitle(def), CARD_X, 188, 700, 72, def.deep, "left", CARD_W, 44);
           ctx.strokeStyle = def.gold;
           ctx.lineWidth = 5;
           ctx.lineCap = "round";
@@ -3165,7 +3199,7 @@
             previewWrap.type = "button";
             previewWrap.className = "preview-wrap";
             previewWrap.disabled = true;
-            previewWrap.setAttribute("aria-label", def.title + " কার্ড বড় করে প্রিভিউ দেখুন");
+            previewWrap.setAttribute("aria-label", cardTitle(def) + " কার্ড বড় করে প্রিভিউ দেখুন");
             var badge = document.createElement("span");
             badge.className = "preview-badge";
             badge.innerHTML = expandIcon + "প্রিভিউ";
@@ -3175,7 +3209,8 @@
             });
             var cap = document.createElement("figcaption");
             var strong = document.createElement("strong");
-            strong.textContent = def.title;
+            strong.textContent = cardTitle(def);
+            cardTitleEls[def.id] = strong;
             var span = document.createElement("span");
             span.textContent = "কার্ড " + conv(index + 1) + " / " + conv(CARD_DEFS.length);
             cap.appendChild(strong); cap.appendChild(span);
@@ -3186,7 +3221,7 @@
             previewBtn.className = "preview-btn";
             previewBtn.disabled = true;
             previewBtn.innerHTML = expandIcon + "প্রিভিউ দেখুন";
-            previewBtn.setAttribute("aria-label", def.title + " কার্ডের প্রিভিউ দেখুন");
+            previewBtn.setAttribute("aria-label", cardTitle(def) + " কার্ডের প্রিভিউ দেখুন");
             previewBtn.addEventListener("click", function () {
               openCardPreview(index, previewBtn);
             });
@@ -3195,14 +3230,14 @@
             shareCardBtn.className = "card-share-btn";
             shareCardBtn.disabled = true;
             shareCardBtn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.3 10.8 6.9-4M8.3 13.2l6.9 4"/></svg>এই কার্ড শেয়ার করুন';
-            shareCardBtn.setAttribute("aria-label", def.title + " কার্ড শেয়ার করুন");
+            shareCardBtn.setAttribute("aria-label", cardTitle(def) + " কার্ড শেয়ার করুন");
             shareCardBtn.addEventListener("click", function () { shareOneCard(def, index); });
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "dl-btn";
             btn.disabled = true;
             btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>এই কার্ড ডাউনলোড করুন';
-            btn.setAttribute("aria-label", def.title + " কার্ড ডাউনলোড করুন");
+            btn.setAttribute("aria-label", cardTitle(def) + " কার্ড ডাউনলোড করুন");
             btn.addEventListener("click", function () { downloadCard(def, index); });
             btns.appendChild(previewBtn);
             btns.appendChild(shareCardBtn); btns.appendChild(btn);
@@ -3235,7 +3270,7 @@
         function buildCardCaption(def, data) {
           return [
             ageCaptionLine(data),
-            "BornStory এর " + def.title + " ফটোকার্ড। আপনার জন্ম তারিখ বসিয়ে " +
+            "BornStory এর " + cardTitle(def) + " ফটোকার্ড। আপনার জন্ম তারিখ বসিয়ে " +
               "নিজের কার্ড বানিয়ে দেখুন।",
             "#BornStory #আমারবয়স #ফটোকার্ড"
           ].join("\n\n");
@@ -3310,6 +3345,7 @@
             if (!birth || gen !== cardGen) return;
             var data = collectCardData();
             CARD_DEFS.forEach(function (def, index) {
+              if (cardTitleEls[def.id]) cardTitleEls[def.id].textContent = cardTitle(def);
               drawCard(cardCanvases[def.id], def, index, data);
               cardButtons[def.id].disabled = false;
               if (cardShareButtons[def.id]) cardShareButtons[def.id].disabled = false;
@@ -3359,7 +3395,7 @@
         function downloadCard(def, index, report) {
           if (!birth) return Promise.resolve();
           report = report || setCardStatus;
-          report(def.title + " কার্ডটা ডাউনলোড হচ্ছে...");
+          report(cardTitle(def) + " কার্ডটা ডাউনলোড হচ্ছে...");
           buildPhotoCardGrid();
           return ensureCardAssets().then(function () {
             drawCard(cardCanvases[def.id], def, index, collectCardData());
@@ -3367,7 +3403,7 @@
           }).then(function (blob) {
             if (!blob) throw new Error("card image failed");
             saveBlob(blob, def.file);
-            report(def.title + " কার্ডটা ডাউনলোড হয়েছে।");
+            report(cardTitle(def) + " কার্ডটা ডাউনলোড হয়েছে।");
           }).catch(function () {
             report("ডাউনলোড হয়নি। আবার চাপ দিন।");
           });
@@ -3692,14 +3728,14 @@
           report = report || setCardStatus;
           var btnHTML = btn ? btn.innerHTML : "";
           if (btn) btn.disabled = true;
-          report(def.title + " কার্ডটা শেয়ারের জন্য সাজানো হচ্ছে...");
+          report(cardTitle(def) + " কার্ডটা শেয়ারের জন্য সাজানো হচ্ছে...");
           prepareCards(true).then(function (prepared) {
             var caption = buildCardCaption(def, prepared.data);
             var files = prepared.files ? [prepared.files[index]] : null;
-            return attemptShare(files, caption, "BornStory " + def.title)
+            return attemptShare(files, caption, "BornStory " + cardTitle(def))
               .then(function (result) {
                 if (result === "shared-copied" || result === "shared") {
-                  report(def.title + " কার্ডটা শেয়ার হয়ে গেছে। পোস্টে ক্যাপশনটা না এলে " +
+                  report(cardTitle(def) + " কার্ডটা শেয়ার হয়ে গেছে। পোস্টে ক্যাপশনটা না এলে " +
                     (result === "shared-copied" ? "কপি করা ক্যাপশনটা" : "নিচের ক্যাপশনটা কপি করে") +
                     " বসিয়ে দিন।");
                   if (btn) btn.textContent = "শেয়ার হয়েছে";
@@ -3716,7 +3752,7 @@
                     : "এই ব্রাউজারে সরাসরি ছবি শেয়ার করা যায় না। ";
                   report(lead +
                     (copied ? "ক্যাপশন কপি হয়ে গেছে আর " : "") +
-                    def.title + " কার্ডটা ডাউনলোড হয়েছে। ছবিটা বেছে ফেসবুক বা অন্য অ্যাপে পোস্ট করুন" +
+                    cardTitle(def) + " কার্ডটা ডাউনলোড হয়েছে। ছবিটা বেছে ফেসবুক বা অন্য অ্যাপে পোস্ট করুন" +
                     (copied ? ", তারপর কপি করা ক্যাপশনটা বসিয়ে দিন।"
                             : "। ক্যাপশনটা নিচ থেকে কপি করে বসিয়ে দিন।"));
                   if (btn) btn.textContent = "ডাউনলোড হয়েছে";
@@ -3768,16 +3804,16 @@
             var ctx = el.lbCanvas.getContext("2d");
             ctx.clearRect(0, 0, el.lbCanvas.width, el.lbCanvas.height);
             ctx.drawImage(source, 0, 0);
-            el.lbCanvas.setAttribute("aria-label", def.title + " ফটোকার্ডের প্রিভিউ");
+            el.lbCanvas.setAttribute("aria-label", cardTitle(def) + " ফটোকার্ডের প্রিভিউ");
           }
-          if (el.lbTitle) el.lbTitle.textContent = def.title;
+          if (el.lbTitle) el.lbTitle.textContent = cardTitle(def);
           if (el.lbCount) {
             el.lbCount.textContent = "কার্ড " + conv(lbIndex + 1) + " / " + conv(CARD_DEFS.length);
           }
           lbDots.forEach(function (dot, i) {
             dot.classList.toggle("active", i === lbIndex);
             dot.setAttribute("aria-label",
-              "কার্ড " + conv(i + 1) + ": " + CARD_DEFS[i].title + " দেখুন");
+              "কার্ড " + conv(i + 1) + ": " + cardTitle(CARD_DEFS[i]) + " দেখুন");
             if (i === lbIndex) dot.setAttribute("aria-current", "true");
             else dot.removeAttribute("aria-current");
           });
