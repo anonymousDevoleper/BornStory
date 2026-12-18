@@ -1883,12 +1883,22 @@
           if (line) lines.push(line);
           return lines.length ? lines : [""];
         }
+        function ellipsize(ctx, text, maxW) {
+          text = String(text);
+          if (ctx.measureText(text).width <= maxW) return text;
+          var words = text.split(/\s+/).filter(Boolean);
+          while (words.length > 1 && ctx.measureText(words.join(" ") + "…").width > maxW) words.pop();
+          var out = words.join(" ");
+          while (out && ctx.measureText(out + "…").width > maxW) out = out.slice(0, -1).trimEnd();
+          return out ? out + "…" : "…";
+        }
         function drawWrapped(ctx, text, x, y, maxW, lineH, maxLines, align) {
           var lines = wrapLines(ctx, text, maxW);
           var shown = lines.slice(0, maxLines || lines.length);
           if (lines.length > shown.length && shown.length) {
-            shown[shown.length - 1] = shown[shown.length - 1].replace(/\s+\S*$/, "") + "…";
+            shown[shown.length - 1] = ellipsize(ctx, shown[shown.length - 1] + " " + lines[shown.length], maxW);
           }
+          shown = shown.map(function (ln) { return ellipsize(ctx, ln, maxW); });
           ctx.textAlign = align || "left";
           shown.forEach(function (ln, i) { ctx.fillText(ln, x, y + i * lineH); });
           return y + shown.length * lineH;
@@ -1901,7 +1911,7 @@
           }
           ctx.fillStyle = color;
           ctx.textAlign = align || "left";
-          ctx.fillText(text, x, y);
+          ctx.fillText(ellipsize(ctx, text, maxW), x, y);
           return s;
         }
         /* ---------- Card illustration toolkit ---------- */
@@ -2522,10 +2532,8 @@
           diamond(ctx, 540, 1248, 7, def.gold);
           ctx.textAlign = "left";
           ctx.fillStyle = def.muted;
-          ctx.font = cFont(400, 30);
-          ctx.fillText("জন্ম " + dateStrOf(birth), CARD_X, 1298);
-          ctx.textAlign = "right";
-          ctx.fillText("হিসাবের তারিখ " + dateStrOf(data.now), W - CARD_X, 1298);
+          fitText(ctx, "জন্ম " + dateStrOf(birth), CARD_X, 1298, 400, 30, def.muted, "left", 430, 24);
+          fitText(ctx, "হিসাবের তারিখ " + dateStrOf(data.now), W - CARD_X, 1298, 400, 30, def.muted, "right", 430, 24);
         }
 
         /* Illustration band: artwork only, no text inside. */
@@ -2541,9 +2549,7 @@
           panelShadow(ctx, CARD_X, y, CARD_W, h, def.soft, 36);
           var tx = CARD_X + CARD_PAD;
           ctx.textAlign = "left";
-          ctx.fillStyle = def.accent;
-          ctx.font = cFont(700, 30);
-          ctx.fillText(label, tx, y + 48);
+          fitText(ctx, label, tx, y + 48, 700, 30, def.accent, "left", CARD_W - CARD_PAD * 2, 24);
           fitText(ctx, value, tx, y + h - (sub ? 58 : 42), 700, valueSize || 66,
             def.dark ? "#ffffff" : def.ink, "left", CARD_W - CARD_PAD * 2, 40);
           if (sub) {
@@ -2642,7 +2648,7 @@
             ctx.textAlign = "left";
             ctx.fillStyle = def.accent;
             ctx.font = cFont(700, 30);
-            ctx.fillText("আজ আপনার বয়স", CARD_X + CARD_PAD, CONTENT_Y + 52);
+            fitText(ctx, "আজ আপনার বয়স", CARD_X + CARD_PAD, CONTENT_Y + 52, 700, 30, def.accent, "left", CARD_W - CARD_PAD * 2, 24);
             [[conv(age.y), "বছর"], [conv(age.m), "মাস"], [conv(age.d), "দিন"]].forEach(function (col, i) {
               var cx = CARD_X + CARD_PAD + i * 280;
               ctx.font = cFont(700, 76);
@@ -2667,7 +2673,7 @@
               ctx.textAlign = "left";
               ctx.fillStyle = def.muted;
               ctx.font = cFont(400, 30);
-              ctx.fillText(tile[0], tx + 28, ty + 46);
+              fitText(ctx, tile[0], tx + 28, ty + 46, 400, 30, def.muted, "left", 232, 24);
               fitText(ctx, tile[1], tx + 28, ty + 96, 700, 46, tile[2], "left", 232, 30);
             });
             var msGrad = ctx.createLinearGradient(CARD_X, 1004, CARD_X + CARD_W, 1150);
@@ -2677,10 +2683,10 @@
             ctx.textAlign = "left";
             ctx.fillStyle = "#cdeedf";
             ctx.font = cFont(700, 32);
-            ctx.fillText("মোট মিলিসেকেন্ড", CARD_X + CARD_PAD, 1062);
+            fitText(ctx, "মোট মিলিসেকেন্ড", CARD_X + CARD_PAD, 1062, 700, 32, "#cdeedf", "left", 360, 24);
             ctx.fillStyle = "#9fd4c2";
             ctx.font = cFont(400, 29);
-            ctx.fillText("জন্মের মুহূর্ত থেকে এখন পর্যন্ত", CARD_X + CARD_PAD, 1106);
+            fitText(ctx, "জন্মের মুহূর্ত থেকে এখন পর্যন্ত", CARD_X + CARD_PAD, 1106, 400, 29, "#9fd4c2", "left", 360, 23);
             fitText(ctx, fmt(data.diffMs), CARD_X + CARD_W - CARD_PAD, 1108, 700, 58, "#ffffff", "right", 500, 34);
             noteLine(ctx, def, "বয়সের ঘড়ি " + pad2(age.hh) + ":" + pad2(age.mm) + ":" + pad2(age.ss) +
               "  •  প্রায় " + fmtDecimal(data.diffMs / (365.2425 * 86400000), 2) + " বছর ধরে পৃথিবীতে আছেন", 1150);
@@ -2762,8 +2768,8 @@
             ctx.textAlign = "left";
             ctx.fillStyle = def.accent;
             ctx.font = cFont(700, 30);
-            ctx.fillText("হিজরি জন্ম তারিখ", CARD_X + CARD_PAD, CONTENT_Y + 58);
-            ctx.fillText("বাংলা জন্ম তারিখ", 580, CONTENT_Y + 58);
+            fitText(ctx, "হিজরি জন্ম তারিখ", CARD_X + CARD_PAD, CONTENT_Y + 58, 700, 30, def.accent, "left", 396, 24);
+            fitText(ctx, "বাংলা জন্ম তারিখ", 580, CONTENT_Y + 58, 700, 30, def.accent, "left", 376, 24);
             fitText(ctx, hijriDateText(data.hBirth), CARD_X + CARD_PAD, CONTENT_Y + 122, 700, 46, def.ink, "left", 396, 32);
             fitText(ctx, banglaDateText(data.bBirth), 580, CONTENT_Y + 122, 700, 46, def.ink, "left", 376, 32);
             fitText(ctx, "বয়স " + ymdAgeText(data.hAge), CARD_X + CARD_PAD, CONTENT_Y + 164, 400, 31, def.muted, "left", 396, 25);
@@ -2845,7 +2851,7 @@
               ctx.textAlign = "left";
               ctx.fillStyle = def.muted;
               ctx.font = cFont(400, 29);
-              ctx.fillText(p.name + " গ্রহে বয়স", tx + 28, ty + 36);
+              fitText(ctx, p.name + " গ্রহে বয়স", tx + 28, ty + 36, 400, 29, def.muted, "left", 330, 23);
               fitText(ctx, p.ageText, tx + 28, ty + 72, 700, 38, "#ffffff", "left", 300, 28);
               planetDraw(ctx, tx + 394, ty + 42, 24, planetColors[i], "rgba(0,0,0,0.35)", i === 4 ? "#e8c476" : null);
             });
@@ -2854,7 +2860,7 @@
             ctx.textAlign = "left";
             ctx.fillStyle = def.muted;
             ctx.font = cFont(400, 29);
-            ctx.fillText("জন্মের রাতের চাঁদ", CARD_X + 468 + 28, 720 + 3 * 96 + 36);
+            fitText(ctx, "জন্মের রাতের চাঁদ", CARD_X + 468 + 28, 720 + 3 * 96 + 36, 400, 29, def.muted, "left", 330, 23);
             fitText(ctx, data.moon.name, CARD_X + 468 + 28, 720 + 3 * 96 + 72, 700, 34, "#ffffff", "left", 330, 24);
             crescent(ctx, CARD_X + 468 + 394, 720 + 3 * 96 + 42, 23, "#f3d27a");
             panelShadow(ctx, CARD_X, 1106, CARD_W, 110, def.soft, 28);
@@ -2865,7 +2871,7 @@
             ctx.textAlign = "left";
             ctx.fillStyle = "#e8c476";
             ctx.font = cFont(700, 31);
-            ctx.fillText("জন্মের রাতে চাঁদ কেমন ছিল", 292, 1148);
+            fitText(ctx, "জন্মের রাতে চাঁদ কেমন ছিল", 292, 1148, 700, 31, "#e8c476", "left", 664, 24);
             ctx.font = cFont(400, 31);
             ctx.fillStyle = def.muted;
             fitText(ctx, "আলোকিত অংশ প্রায় শতকরা " + conv(Math.round(data.moon.illum * 100)) +
@@ -2923,7 +2929,7 @@
               data.people.length ? "বাছাই করা তালিকা থেকে " + conv(Math.min(data.people.length, 4)) + " জন" : "এই তারিখের তালিকা এখনো সাজানো হয়নি", 60);
             var peopleCount = Math.min(data.people.length, 4);
             if (data.people.length) {
-              var prowH = 116;
+              var prowH = 122;
               panelShadow(ctx, CARD_X, 724, CARD_W, peopleCount * prowH, "#ffffff", 36);
               data.people.slice(0, 4).forEach(function (person, i) {
                 var py = 724 + i * prowH;
@@ -2936,9 +2942,12 @@
                 ctx.fillStyle = def.deep;
                 ctx.font = cFont(700, 36);
                 ctx.fillText(conv(i + 1), 168, py + prowH / 2 + 13);
-                fitText(ctx, person[0], 232, py + 52, 700, 42, def.ink, "left", 724, 28);
-                fitText(ctx, person[2] + "  •  " + conv(person[1]) + " সালে জন্ম, " + gapText,
-                  232, py + 94, 400, 30, def.muted, "left", 724, 24);
+                fitText(ctx, person[0], 232, py + 50, 700, 42, def.ink, "left", 724, 28);
+                var subText = person[2] + "  •  " + conv(person[1]) + " সালে জন্ম, " + gapText;
+                ctx.font = cFont(400, 28);
+                ctx.fillStyle = def.muted;
+                var subLines = Math.min(wrapLines(ctx, subText, 724).length, 2);
+                drawWrapped(ctx, subText, 232, py + (subLines > 1 ? 84 : 94), 724, 34, 2, "left");
                 if (i < peopleCount - 1) {
                   ctx.strokeStyle = "rgba(23,50,59,0.08)";
                   ctx.lineWidth = 1.5;
@@ -3111,8 +3120,7 @@
                 if (tag) {
                   ctx.textAlign = "left";
                   ctx.fillStyle = "#9a6a08";
-                  ctx.font = cFont(400, 28);
-                  ctx.fillText(tag, 192, midY + 36);
+                  fitText(ctx, tag, 192, midY + 36, 400, 28, "#9a6a08", "left", 216, 22);
                 }
                 ctx.font = cFont(400, 36);
                 ctx.fillStyle = def.ink;
