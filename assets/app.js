@@ -884,6 +884,12 @@
           }
         }
         /* The category page script below reports page changes through this. */
+        function navPush(page, category) {
+          try { window.history.pushState({ bs: page, cat: category || null }, ""); } catch (e) {}
+        }
+        function navReplace(page, category) {
+          try { window.history.replaceState({ bs: page, cat: category || null }, ""); } catch (e) {}
+        }
         window.__ageCalcState = {
           setPage: function (page, category) {
             currentPage = page;
@@ -892,6 +898,13 @@
           },
           get: function () {
             return { page: currentPage, category: currentCategory };
+          },
+          push: navPush,
+          showInput: function () {
+            currentPage = "input"; currentCategory = null; saveState(); showPage(false);
+          },
+          showResult: function () {
+            currentPage = "result"; currentCategory = null; saveState(); showPage(true);
           }
         };
 
@@ -3954,6 +3967,7 @@
           currentCategory = null;
           saveState();
           showPage(true);
+          navPush("result", null);
           el.resultTitle.focus({ preventScroll: true });
         }
         el.dobForm.addEventListener("submit", function (e) {
@@ -3973,9 +3987,26 @@
           currentCategory = null;
           saveState();
           showPage(false);
+          navPush("input", null);
           el.inDay.focus({ preventScroll: true });
           if (el.inDay.select) el.inDay.select();
         });
+
+        /* Logo tap goes to the home input page inside the site, never out. */
+        var brandHome = document.getElementById("brandHome");
+        if (brandHome) brandHome.addEventListener("click", function () {
+          currentPage = "input";
+          currentCategory = null;
+          saveState();
+          showPage(false);
+          navPush("input", null);
+        });
+        /* In-app browsers (Facebook, Messenger, Instagram) often block
+           blob downloads silently, so warn on the photo card page. */
+        var inAppNote = document.getElementById("inAppNote");
+        if (inAppNote && /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\//i.test(navigator.userAgent || "")) {
+          inAppNote.hidden = false;
+        }
 
         /* Restore the last visit: values first, then the page. A saved
            result or category page only comes back if the saved birth
@@ -4014,6 +4045,11 @@
           if (savedState && savedState.page && savedState.page !== "input") saveState();
           document.documentElement.classList.remove("restoring");
         }
+        /* Seed browser history so the phone back button walks
+           category, then result, then home, and only then leaves. */
+        if (currentPage === "category") { navReplace("result", null); navPush("category", currentCategory); }
+        else if (currentPage === "result") { navReplace("input", null); navPush("result", null); }
+        else { navReplace("input", null); }
         renderPhotoCards();
         requestAnimationFrame(tick);
       })();
@@ -4040,7 +4076,7 @@
             if (panel) panel.hidden = true;
           });
         }
-        function openCat(tile, restoring) {
+        function openCat(tile, restoring, fromHistory) {
           var panel = document.getElementById("panel-" + tile.getAttribute("data-cat"));
           if (!panel) return;
           lastTile = tile;
@@ -4059,6 +4095,8 @@
           catIcon.className = "cat-page-ic" + (colorClass ? " " + colorClass : "");
           catIcon.innerHTML = icon ? icon.innerHTML : "";
           pageResult.hidden = true;
+          var pageInputEl = document.getElementById("pageInput");
+          if (pageInputEl) pageInputEl.hidden = true;
           pageResult.classList.remove("active", "returning");
           pageCategory.hidden = false;
           pageCategory.classList.remove("active");
@@ -4069,15 +4107,24 @@
           document.body.setAttribute("data-page", "category");
           if (window.__ageCalcState) {
             window.__ageCalcState.setPage("category", tile.getAttribute("data-cat"));
+            if (!restoring && !fromHistory) window.__ageCalcState.push("category", tile.getAttribute("data-cat"));
           }
           window.scrollTo(0, 0);
           if (!restoring) catTitle.focus({ preventScroll: true });
         }
-        function closeCat() {
+        function closeCat(fromHistory) {
           if (pageCategory.hidden) return;
+          /* The back-to-result button uses real browser history, so the
+             phone back button and this button land in the same place. */
+          if (!fromHistory && window.history.state && window.history.state.bs === "category") {
+            window.history.back();
+            return;
+          }
           pageCategory.hidden = true;
           pageCategory.classList.remove("active");
           hidePanels();
+          var pageInputEl2 = document.getElementById("pageInput");
+          if (pageInputEl2) pageInputEl2.hidden = true;
           pageResult.hidden = false;
           pageResult.classList.remove("active", "returning");
           void pageResult.offsetWidth;
@@ -4103,15 +4150,36 @@
           photocardBtn.addEventListener("click", function () { shareTileEl.click(); });
         }
         var catPageBack = document.getElementById("catPageBack");
-        if (catPageBack) catPageBack.addEventListener("click", closeCat);
+        if (catPageBack) catPageBack.addEventListener("click", function () { closeCat(false); });
         Array.prototype.slice.call(document.querySelectorAll(".cat-back")).forEach(function (btn) {
-          btn.addEventListener("click", closeCat);
+          btn.addEventListener("click", function () { closeCat(false); });
         });
         /* A fresh result or a trip back to the input page starts with no category open. */
         var form = document.getElementById("dobForm");
         if (form) form.addEventListener("submit", resetCat);
         var backBtn = document.getElementById("backBtn");
         if (backBtn) backBtn.addEventListener("click", resetCat);
+
+        var brandHomeEl = document.getElementById("brandHome");
+        if (brandHomeEl) brandHomeEl.addEventListener("click", resetCat);
+        /* Phone back button: walk inside the site first. */
+        window.addEventListener("popstate", function (e) {
+          var st = e.state;
+          if (!st || !st.bs) return;
+          if (st.bs === "category") {
+            var t = null;
+            tiles.forEach(function (tile) { if (tile.getAttribute("data-cat") === st.cat) t = tile; });
+            if (t) { openCat(t, false, true); return; }
+            resetCat();
+            if (window.__ageCalcState) window.__ageCalcState.showResult();
+          } else if (st.bs === "result") {
+            if (!pageCategory.hidden) { closeCat(true); }
+            else if (window.__ageCalcState) window.__ageCalcState.showResult();
+          } else if (st.bs === "input") {
+            resetCat();
+            if (window.__ageCalcState) window.__ageCalcState.showInput();
+          }
+        });
 
         /* Refresh restore: if the last visit ended inside a category,
            reopen that same category page. An unknown category falls
