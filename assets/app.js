@@ -848,7 +848,7 @@
          "lbCanvas","lbDots","lbShare","lbDownload","lbStatus","lbStage",
          "pageInput","pageResult","dobForm","backBtn","resultTitle",
          "eventsSub","eventsList","eventsSource",
-         "polSub","polLeaders","polYear","polEconomy","polWorld"].forEach(function (id) { el[id] = $(id); });
+         "polSub","polLeaders","polYear","polEconomy","polWorld","genName","genRange","genIntro","genTraits","genList"].forEach(function (id) { el[id] = $(id); });
 
         /* ---------- Remember where the user was, across refreshes ----------
            Name, birth date and time, digit style, and the current page
@@ -1023,6 +1023,74 @@
           return conv(h.d) + " " + HIJRI_MONTHS[h.m - 1] + " " + fmtYear(h.y) + " হিজরি";
         }
 
+
+        /* ---------- Generations ---------- */
+        var GENERATIONS = [
+          { id:"silent", name:"Silent Generation", bn:"সাইলেন্ট জেনারেশন", short:"Silent", from:1928, to:1945,
+            intro:"কঠিন সময় পেরিয়ে ধৈর্য আর শৃঙ্খলায় বড় হওয়া প্রজন্ম",
+            traits:[["ধৈর্য আর শৃঙ্খলা","নিয়ম মেনে ধীরে ধীরে কাজ এগিয়ে নিতে অভ্যস্ত"],["পরিবার আগে","পরিবার আর দায়িত্বকে সবার আগে রাখে"],["কম কথায় গভীর","আড়ম্বর কম, অভিজ্ঞতা আর প্রজ্ঞা বেশি"]] },
+          { id:"boomer", name:"Baby Boomer", bn:"বেবি বুমার", short:"বুমার", from:1946, to:1964,
+            intro:"পরিশ্রম, পরিবার আর প্রতিষ্ঠিত জীবনের মূল্যবোধে বড় হওয়া প্রজন্ম",
+            traits:[["পরিশ্রমী মন","কাজকে দায়িত্ব হিসেবে নিয়ে লেগে থাকে"],["সম্মান আর সম্পর্ক","বড়দের সম্মান আর পারিবারিক বন্ধনে জোর দেয়"],["স্থির জীবন","নিরাপত্তা আর দীর্ঘমেয়াদি পরিকল্পনা পছন্দ করে"]] },
+          { id:"genx", name:"Gen X", bn:"জেন এক্স", short:"Gen X", from:1965, to:1980,
+            intro:"আগের সরল জীবন আর নতুন প্রযুক্তি, দুই যুগই দেখা প্রজন্ম",
+            traits:[["স্বনির্ভর","নিজের কাজ নিজে সামলাতে স্বচ্ছন্দ"],["দুই যুগের সেতু","চিঠির যুগও দেখেছে, ইন্টারনেটের যুগও দেখেছে"],["বাস্তববাদী","আবেগের চেয়ে কাজের ফলকে বেশি গুরুত্ব দেয়"]] },
+          { id:"millennial", name:"Millennial", bn:"মিলেনিয়াল", short:"মিলেনিয়াল", from:1981, to:1996,
+            intro:"কম্পিউটার আর মোবাইলের বদলে যাওয়া সময়ে বড় হওয়া প্রজন্ম",
+            traits:[["প্রযুক্তিতে স্বচ্ছন্দ","নতুন অ্যাপ আর ডিভাইস দ্রুত শিখে নেয়"],["অভিজ্ঞতা খোঁজে","ভ্রমণ, খাবার আর নতুন অভিজ্ঞতায় আগ্রহ বেশি"],["কাজ আর জীবন","ক্যারিয়ারের পাশাপাশি নিজের সময়কেও মূল্য দেয়"]] },
+          { id:"genz", name:"Gen Z", bn:"জেন জেড", short:"Gen Z", from:1997, to:2012,
+            intro:"ইন্টারনেট আর স্মার্টফোনের যুগে বড় হওয়া প্রজন্ম",
+            traits:[["ডিজিটাল জীবন","অনলাইনেই পড়া, কাজ আর আড্ডা"],["দ্রুত বদল","নতুন প্রযুক্তি সহজে মানিয়ে নেয়"],["নিজের মত","স্বাধীনভাবে ভাবতে ভালোবাসে"]] },
+          { id:"alpha", name:"Gen Alpha", bn:"জেন আলফা", short:"Gen Alpha", from:2013, to:2024,
+            intro:"ট্যাব, ভিডিও আর স্মার্ট ডিভাইসের মাঝে বেড়ে ওঠা প্রজন্ম",
+            traits:[["পর্দায় স্বচ্ছন্দ","ছোটবেলা থেকেই টাচস্ক্রিনে অভ্যস্ত"],["দ্রুত শেখে","ভিডিও দেখে নতুন জিনিস তাড়াতাড়ি ধরে ফেলে"],["কৌতূহলী মন","প্রশ্ন করতে আর খুঁজে দেখতে ভালোবাসে"]] },
+          { id:"beta", name:"Gen Beta", bn:"জেন বিটা", short:"Gen Beta", from:2025, to:2039,
+            intro:"কৃত্রিম বুদ্ধিমত্তা আর স্মার্ট প্রযুক্তির যুগে জন্ম নেওয়া নতুন প্রজন্ম",
+            traits:[["AI এর যুগ","স্মার্ট সহকারীর সঙ্গে বড় হবে"],["সংযুক্ত পৃথিবী","ডিভাইস আর ইন্টারনেট জীবনের স্বাভাবিক অংশ হবে"],["নতুন সম্ভাবনা","শেখা আর কাজের ধরন আরও বদলে যাবে"]] }
+        ];
+        function generationFor(year) {
+          for (var i = 0; i < GENERATIONS.length; i++) {
+            if (year >= GENERATIONS[i].from && year <= GENERATIONS[i].to) return GENERATIONS[i];
+          }
+          return year < GENERATIONS[0].from ? GENERATIONS[0] : GENERATIONS[GENERATIONS.length - 1];
+        }
+        function generationRange(g) {
+          return "জন্ম " + conv(g.from) + " থেকে " + conv(g.to);
+        }
+        function renderGeneration() {
+          if (!birth || !el.genName) return;
+          var g = generationFor(birth.getFullYear());
+          el.genName.textContent = g.name;
+          el.genRange.textContent = generationRange(g);
+          el.genIntro.textContent = g.bn + "। " + g.intro + "।";
+          el.genTraits.innerHTML = "";
+          g.traits.forEach(function (t) {
+            var row = document.createElement("div"); row.className = "gen-trait";
+            var dot = document.createElement("span"); dot.className = "gen-dot";
+            var box = document.createElement("div");
+            var strong = document.createElement("strong"); strong.textContent = t[0];
+            var span = document.createElement("span"); span.textContent = t[1];
+            box.appendChild(strong); box.appendChild(span);
+            row.appendChild(dot); row.appendChild(box);
+            el.genTraits.appendChild(row);
+          });
+          el.genList.innerHTML = "";
+          GENERATIONS.forEach(function (item) {
+            var row = document.createElement("div");
+            row.className = "gen-row" + (item.id === g.id ? " current" : "");
+            var head = document.createElement("div"); head.className = "gen-row-head";
+            var strong = document.createElement("strong");
+            strong.textContent = item.name + " (" + item.bn + ")" + (item.id === g.id ? " • আপনি" : "");
+            var range = document.createElement("span");
+            range.textContent = conv(item.from) + " থেকে " + conv(item.to);
+            head.appendChild(strong); head.appendChild(range);
+            var p = document.createElement("p");
+            p.textContent = item.traits.map(function (t) { return t[0]; }).join(" • ") + "। " + item.intro + "।";
+            row.appendChild(head); row.appendChild(p);
+            el.genList.appendChild(row);
+          });
+        }
+
         /* ---------- Age differences ---------- */
         function calendarAge(b, now, monthLengthFn) {
           var y = now.y - b.y, m = now.m - b.m, d = now.d - b.d;
@@ -1152,8 +1220,10 @@
             "জন্ম তারিখ: " + dateStrOf(birth) + ", " + WEEKDAYS[birth.getDay()] + "\n" +
             "হিজরি জন্ম তারিখ: " + hijriDateText(hBirth) + "\n" +
             "বাংলা জন্ম তারিখ: " + banglaDateText(bBirth) + " (" + season + " ঋতু)\n" +
+            "জেনারেশন: " + generationFor(by).name + " (" + generationFor(by).bn + ")\n" +
             "পরের জন্মদিন: " + dateStrOf(nextB) + " (" + conv(leftDays) + " দিন বাকি)";
 
+          renderGeneration();
           renderExtras();
           renderEvents();
           renderPolitics();
@@ -1684,18 +1754,19 @@
           return Promise.resolve(fallbackCopy(text));
         }
 
-        /* ---------- Ten photo cards, 1080 by 1350 PNG ---------- */
+        /* ---------- Eleven photo cards, 1080 by 1350 PNG ---------- */
         var CARD_DEFS = [
           { id: "main", file: "bornstory-1-boyos.png", title: "আমার বয়স", bg: "#e9f4ee", deep: "#0a4f41", accent: "#0e7c66", gold: "#c9932f", scene: "#0b4f42", soft: "#ffffff", ink: "#17323b", muted: "#52707a" },
           { id: "jibon", file: "bornstory-2-jiboner-hisab.png", title: "জীবনের হিসাব", bg: "#fbe9ee", deep: "#7c1d3a", accent: "#b83a5e", gold: "#c9932f", scene: "#5e1730", soft: "#ffffff", ink: "#3a1d28", muted: "#7a5563" },
-          { id: "ponjika", file: "bornstory-3-ponjika.png", title: "পঞ্জিকা", bg: "#e8f2ec", deep: "#0a4f41", accent: "#0e7c66", gold: "#c9932f", scene: "#0d3b4c", soft: "#ffffff", ink: "#17323b", muted: "#52707a" },
+          { id: "ponjika", file: "bornstory-3-ponjika.png", title: "জন্মের মাসের ক্যালেন্ডার", bg: "#e8f2ec", deep: "#0a4f41", accent: "#0e7c66", gold: "#c9932f", scene: "#0d3b4c", soft: "#ffffff", ink: "#17323b", muted: "#52707a" },
           { id: "milestone", file: "bornstory-4-milestone.png", title: "মাইলফলক", bg: "#fdf3da", deep: "#7a5205", accent: "#b07d10", gold: "#c9932f", scene: "#fdf0d3", soft: "#ffffff", ink: "#3a2d12", muted: "#7a6a45" },
           { id: "mohabissho", file: "bornstory-5-mohabissho.png", title: "মহাবিশ্ব", bg: "#101c2c", deep: "#ffffff", accent: "#e8c476", gold: "#e8c476", scene: "#0a1424", soft: "rgba(255,255,255,0.09)", ink: "#eef4f8", muted: "#b9c9d4", dark: true },
           { id: "manush", file: "bornstory-6-bikhyato-manush.png", title: "বিখ্যাত মানুষ", bg: "#eaf3e2", deep: "#2c5514", accent: "#3e7d1e", gold: "#c9932f", scene: "#1e3d12", soft: "#ffffff", ink: "#22331a", muted: "#5c7050" },
           { id: "dam", file: "bornstory-7-dam-gaan-cinema.png", title: "দাম, গান ও সিনেমা", bg: "#fdeee6", deep: "#93350f", accent: "#d9502e", gold: "#c9932f", scene: "#40231a", soft: "#ffffff", ink: "#3d231b", muted: "#7d5a4f" },
           { id: "itihas", file: "bornstory-8-itihas.png", title: "ইতিহাস", bg: "#e7f0f8", deep: "#124e7d", accent: "#1d6fb8", gold: "#c9932f", scene: "#173a56", soft: "#ffffff", ink: "#1b2f3f", muted: "#55707f" },
           { id: "rajniti", file: "bornstory-9-rajniti.png", title: "রাজনীতি ও দেশের অবস্থা", bg: "#f3e9e4", deep: "#6e1f24", accent: "#a83232", gold: "#c9932f", scene: "#0e3a26", soft: "#ffffff", ink: "#33201f", muted: "#7d5f5c" },
-          { id: "overview", file: "bornstory-10-sob-hisab.png", title: "সব হিসাব একসাথে", bg: "#0f2e2a", deep: "#ffffff", accent: "#2fbf9b", gold: "#e8c476", scene: "#0a2420", soft: "rgba(255,255,255,0.09)", ink: "#eef6f4", muted: "#b7cdc9", dark: true }
+          { id: "generation", file: "bornstory-10-generation.png", title: "জেনারেশন", bg: "#064e3b", deep: "#ffffff", accent: "#d99a2b", gold: "#e8c476", scene: "#064e3b", soft: "rgba(255,255,255,0.94)", ink: "#17323b", muted: "#52707a", dark: true },
+          { id: "overview", file: "bornstory-11-sob-hisab.png", title: "সব হিসাব একসাথে", bg: "#0f2e2a", deep: "#ffffff", accent: "#2fbf9b", gold: "#e8c476", scene: "#0a2420", soft: "rgba(255,255,255,0.09)", ink: "#eef6f4", muted: "#b7cdc9", dark: true }
         ];
         var cardCanvases = {};
         var cardButtons = {};
@@ -1822,6 +1893,7 @@
             sleepYears: sleepYears, sleepRemDays: Math.floor(sleepDays - sleepYears * 365.2425),
             orbits: orbits, kmCrore: Math.round(orbits * 939900000 / 10000000),
             marsAge: planets[2] ? planets[2].ageYears : null,
+            generation: generationFor(by),
             politics: politicsData()
           };
         }
@@ -2473,7 +2545,7 @@
           ctx.restore();
         }
 
-        /* Strict card grid, shared by all ten cards.
+        /* Strict card grid, shared by all eleven cards.
            Margin 84 on both sides, panel padding 40, so every text block
            starts at x 124 or ends at x 956. The illustration lives in its
            own band at the top and never sits behind text. Below it, a hero
@@ -2645,9 +2717,137 @@
           return y + totalH;
         }
 
+
+        function drawCalendarCard(ctx, def, index, data) {
+          var W = 1080, H = 1350;
+          ctx.fillStyle = "#f3ead9"; ctx.fillRect(0, 0, W, H);
+          panelShadow(ctx, 48, 42, 984, 1266, "#fffdf6", 42);
+          ctx.strokeStyle = "#d8c9a8"; ctx.lineWidth = 2;
+          rr(ctx, 48, 42, 984, 1266, 42); ctx.stroke();
+          for (var ringY = 132; ringY <= 1212; ringY += 108) {
+            ctx.beginPath(); ctx.arc(96, ringY, 21, 0, Math.PI * 2);
+            ctx.strokeStyle = "#d8c9a8"; ctx.lineWidth = 3; ctx.stroke();
+            ctx.beginPath(); ctx.arc(96, ringY, 24, -0.5, 1.25);
+            ctx.strokeStyle = "#c9932f"; ctx.lineWidth = 6; ctx.stroke();
+          }
+          var headGrad = ctx.createLinearGradient(140, 82, 972, 252);
+          headGrad.addColorStop(0, "#064e3b"); headGrad.addColorStop(1, "#0a5f4f");
+          panelShadow(ctx, 140, 82, 832, 170, headGrad, 34);
+          ctx.textAlign = "center";
+          fitText(ctx, "জন্মের মাসের ক্যালেন্ডার", 556, 158, 700, 58, "#ffffff", "center", 760, 40);
+          fitText(ctx, GREG_MONTHS[data.bm - 1] + " " + fmtYear(data.by), 556, 218, 400, 42, "#f3d27a", "center", 700, 32);
+          var pillText = conv(index + 1) + " / " + conv(CARD_DEFS.length);
+          ctx.font = cFont(700, 27);
+          var pillW = ctx.measureText(pillText).width + 42;
+          ctx.fillStyle = "#d99a2b"; rr(ctx, 972 - pillW, 64, pillW, 44, 22); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.textAlign = "center";
+          ctx.fillText(pillText, 972 - pillW / 2, 95);
+          var days = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
+          var gridX = 176, gridW = 760, colW = gridW / 7;
+          days.forEach(function (day, i) {
+            fitText(ctx, day, gridX + colW * (i + 0.5), 316, 700, 36,
+              i === 6 ? "#b83a3a" : "#064e3b", "center", colW - 8, 28);
+          });
+          ctx.strokeStyle = "#d8c9a8"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(gridX, 340); ctx.lineTo(gridX + gridW, 340); ctx.stroke();
+          var first = new Date(data.by, data.bm - 1, 1).getDay();
+          var monthDays = new Date(data.by, data.bm, 0).getDate();
+          var rows = Math.ceil((first + monthDays) / 7);
+          var rowH = rows > 5 ? 78 : 92;
+          for (var d = 1; d <= monthDays; d++) {
+            var pos = first + d - 1;
+            var cx = gridX + colW * ((pos % 7) + 0.5);
+            var cy = 398 + Math.floor(pos / 7) * rowH;
+            if (d === data.bd) {
+              ctx.beginPath(); ctx.arc(cx, cy - 14, 43, 0, Math.PI * 2);
+              ctx.fillStyle = "#d99a2b"; ctx.fill();
+              ctx.strokeStyle = "#b83a3a"; ctx.lineWidth = 4; ctx.stroke();
+              fitText(ctx, conv(d), cx, cy + 2, 700, 46, "#ffffff", "center", 76, 34);
+            } else {
+              fitText(ctx, conv(d), cx, cy, 400, 42,
+                pos % 7 === 6 ? "#b83a3a" : "#17323b", "center", colW - 10, 32);
+            }
+          }
+          var infoY = rows > 5 ? 884 : 900;
+          panelShadow(ctx, 140, infoY, 832, 226, "#e3f0e8", 32);
+          ctx.textAlign = "center";
+          var name = cardName();
+          fitText(ctx, (name ? name + " • " : "") + dateStrOf(birth) + ", " + WEEKDAYS[birth.getDay()],
+            556, infoY + 68, 700, 48, "#064e3b", "center", 760, 34);
+          fitText(ctx, "বাংলা: " + conv(data.bBirth.d) + " " + BANGLA_MONTHS[data.bBirth.m - 1] + " " + fmtYear(data.bBirth.y),
+            556, infoY + 126, 400, 40, "#17323b", "center", 760, 30);
+          fitText(ctx, "হিজরি: " + conv(data.hBirth.d) + " " + HIJRI_MONTHS[data.hBirth.m - 1] + " " + fmtYear(data.hBirth.y),
+            556, infoY + 178, 400, 40, "#17323b", "center", 760, 30);
+          fitText(ctx, "হিজরি তারিখ হিসাবি পঞ্জিকা অনুযায়ী, চাঁদ দেখায় এক দিন এদিক ওদিক হতে পারে।",
+            556, infoY + 266, 400, 27, "#52707a", "center", 800, 22);
+          ctx.strokeStyle = "#d8c9a8"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(140, 1218); ctx.lineTo(972, 1218); ctx.stroke();
+          fitText(ctx, "BornStory", 556, 1262, 700, 36, "#064e3b", "center", 500, 28);
+          fitText(ctx, "bornstory-ten.vercel.app", 556, 1294, 400, 27, "#52707a", "center", 600, 22);
+        }
+
+        function drawGenerationCard(ctx, def, index, data) {
+          var W = 1080, H = 1350, g = data.generation;
+          var grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, "#064e3b"); grad.addColorStop(1, "#073f34");
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+          ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = "#7fd8bd";
+          ctx.beginPath(); ctx.arc(980, 80, 330, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(40, 760, 280, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(1020, 1240, 300, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.textAlign = "center";
+          var pillText = conv(index + 1) + " / " + conv(CARD_DEFS.length);
+          ctx.font = cFont(700, 27);
+          var pillW = ctx.measureText(pillText).width + 42;
+          ctx.fillStyle = "#d99a2b"; rr(ctx, W - 72 - pillW, 54, pillW, 44, 22); ctx.fill();
+          ctx.fillStyle = "#ffffff"; ctx.fillText(pillText, W - 72 - pillW / 2, 85);
+          var name = cardName();
+          fitText(ctx, name ? name + " এর জেনারেশন" : "আপনার জেনারেশন", 540, 112, 700, 46, "#f3d27a", "center", 760, 34);
+          fitText(ctx, g.name, 540, 250, 700, g.name.length > 12 ? 104 : 138, "#ffffff", "center", 900, 68);
+          fitText(ctx, g.bn, 540, 326, 400, 56, "#ffffff", "center", 800, 40);
+          var range = generationRange(g);
+          ctx.font = cFont(700, 38);
+          var rangeW = Math.min(760, ctx.measureText(range).width + 90);
+          ctx.fillStyle = "#d99a2b"; rr(ctx, 540 - rangeW / 2, 356, rangeW, 64, 32); ctx.fill();
+          fitText(ctx, range, 540, 400, 700, 38, "#ffffff", "center", rangeW - 44, 30);
+          ctx.font = cFont(400, 38); ctx.fillStyle = "#e6f4ee";
+          drawWrapped(ctx, g.intro, 540, 478, 840, 50, 2, "center");
+          g.traits.forEach(function (trait, i) {
+            var y = 548 + i * 132;
+            panelShadow(ctx, 100, y, 880, 108, "rgba(255,255,255,0.95)", 28);
+            circ(ctx, 158, y + 54, 25, "#d99a2b");
+            ctx.textAlign = "left";
+            fitText(ctx, trait[0], 212, y + 48, 700, 40, "#064e3b", "left", 720, 30);
+            fitText(ctx, trait[1], 212, y + 88, 400, 32, "#52707a", "left", 720, 25);
+          });
+          ctx.textAlign = "center";
+          fitText(ctx, "কোন প্রজন্ম কোথায়", 540, 992, 700, 38, "#f3d27a", "center", 700, 30);
+          var strip = GENERATIONS.slice(1);
+          var gap = 12, boxW = (880 - gap * (strip.length - 1)) / strip.length;
+          strip.forEach(function (item, i) {
+            var x = 100 + i * (boxW + gap), current = item.id === g.id;
+            ctx.fillStyle = current ? "#d99a2b" : "rgba(255,255,255,0.16)";
+            rr(ctx, x, 1022, boxW, 112, 20); ctx.fill();
+            if (!current) { ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2; ctx.stroke(); }
+            fitText(ctx, item.short, x + boxW / 2, 1070, 700, 27, "#ffffff", "center", boxW - 14, 20);
+            fitText(ctx, conv(item.from) + " থেকে", x + boxW / 2, 1106, 400, 23, "#ffffff", "center", boxW - 14, 18);
+          });
+          if (g.id === "silent") {
+            fitText(ctx, "Silent Generation: " + conv(g.from) + " থেকে " + conv(g.to), 540, 1172, 700, 30, "#f3d27a", "center", 800, 24);
+          }
+          ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(100, 1196); ctx.lineTo(980, 1196); ctx.stroke();
+          fitText(ctx, "জন্ম " + dateStrOf(birth), 540, 1232, 400, 30, "#e6f4ee", "center", 800, 24);
+          fitText(ctx, "BornStory", 540, 1278, 700, 38, "#ffffff", "center", 500, 30);
+          fitText(ctx, "bornstory-ten.vercel.app", 540, 1312, 400, 27, "#cdeedf", "center", 600, 22);
+        }
+
         function drawCard(canvas, def, index, data) {
           var ctx = canvas.getContext("2d");
           var age = data.age;
+          if (def.id === "ponjika") { drawCalendarCard(ctx, def, index, data); return; }
+          if (def.id === "generation") { drawGenerationCard(ctx, def, index, data); return; }
           cardBase(ctx, def, index, data);
           if (def.id === "main") {
             band(ctx, def, def.scene, null, function () {
@@ -3202,7 +3402,7 @@
               ["বাংলা জন্ম তারিখ", banglaDateText(data.bBirth)],
               ["হৃদস্পন্দন প্রায়", fmt(data.heartbeats) + " বার"],
               ["মঙ্গল গ্রহে বয়স", data.marsAge != null ? fmtDecimal(data.marsAge, 2) + " বছর" : ""],
-              ["জন্মের রাতের চাঁদ", data.moon.name],
+              ["জেনারেশন", data.generation.name + " (" + data.generation.bn + ")"],
               ["পরের জন্মদিন", data.leftDays === 0 ? "আজই" : conv(data.leftDays) + " দিন বাকি"]
             ], 724, { rowH: 76, maxBottom: CONTENT_END });
           }
@@ -3284,7 +3484,7 @@
             ageCaptionLine(data),
             "জন্মের দিন থেকে মোট " + fmt(data.totalDays) + " দিন পার হয়ে গেছে। " +
               "জন্মের সময়ের ইতিহাস, তখনকার দাম, গান, সিনেমা, রাজনীতি আর আরও " +
-              "অনেক হিসাব এই ১০টা ফটোকার্ডে সাজিয়ে দিলাম।",
+              "অনেক হিসাব এই ১১টা ফটোকার্ডে সাজিয়ে দিলাম।",
             "আপনার জন্ম তারিখ বসিয়ে নিজের কার্ড বানিয়ে দেখুন BornStory তে।",
             "#BornStory #আমারবয়স #জন্মকথা #বয়সেরহিসাব #ফটোকার্ড"
           ].join("\n\n");
@@ -3301,7 +3501,7 @@
           if (el.cardStatus) el.cardStatus.textContent = text;
         }
 
-        /* The ten PNG files are prepared in the background right after the
+        /* The eleven PNG files are prepared in the background right after the
            cards are drawn, so the share button can open the share sheet
            straight from the tap. Some browsers refuse to share if too much
            work happens between the tap and the share call. */
@@ -3381,10 +3581,10 @@
             refreshLightboxIfOpen();
             if (el.shareAllBtn) el.shareAllBtn.disabled = false;
             if (el.captionText) el.captionText.textContent = buildCaption(data);
-            setCardStatus("১০টা কার্ড তৈরি।");
+            setCardStatus("১১টা কার্ড তৈরি।");
             prepareCards(false).then(function () {
               if (gen === cardGen) {
-                setCardStatus("১০টা কার্ড তৈরি। শেয়ার বাটনে চাপ দিলেই ক্যাপশনসহ সব একসাথে যাবে।");
+                setCardStatus("১১টা কার্ড তৈরি। শেয়ার বাটনে চাপ দিলেই ক্যাপশনসহ সব একসাথে যাবে।");
               }
             }, function () { /* the share tap will try again */ });
           });
@@ -3433,7 +3633,7 @@
         function waitMs(ms) {
           return new Promise(function (resolve) { setTimeout(resolve, ms); });
         }
-        /* Hand the ten PNG files to the browser one by one, with a short
+        /* Hand the eleven PNG files to the browser one by one, with a short
            pause between them, so each card lands as its own image file.
            The browser may ask once for permission to download several
            files; the status line tells the user to allow it. */
@@ -3542,11 +3742,11 @@
           if (!birth || downloadingAll) return;
           downloadingAll = true;
           setDownloadButtonsDisabled(true, true);
-          setCardStatus("১০টা কার্ড এক ZIP ফাইলে সাজানো হচ্ছে...");
+          setCardStatus("১১টা কার্ড এক ZIP ফাইলে সাজানো হচ্ছে...");
           prepareCards(true).then(function (prepared) {
             return zipCardBlobs(prepared.blobs);
           }).then(function (zip) {
-            saveBlob(zip, "bornstory-10-photocard.zip");
+            saveBlob(zip, "bornstory-11-photocard.zip");
             setCardStatus("ZIP ফাইলটা ডাউনলোড হয়েছে। ফাইলটা খুললেই ১০টা ছবি পাবেন।");
           }).catch(function () {
             setCardStatus("ZIP ডাউনলোড হয়নি। আলাদা ছবির বাটনে চাপ দিন, অথবা কার্ডগুলো একটা একটা করে ডাউনলোড করুন।");
@@ -3556,7 +3756,7 @@
           });
         }
 
-        /* One PDF with all ten cards, one card per page. Like the ZIP
+        /* One PDF with all eleven cards, one card per page. Like the ZIP
            above, the file is assembled by hand: each card canvas is
            encoded as a JPEG and embedded as a DCTDecode image stream,
            full bleed on a 432 by 540 point page (the card's 4:5 ratio),
@@ -3623,7 +3823,7 @@
           if (!birth || downloadingAll) return;
           downloadingAll = true;
           setDownloadButtonsDisabled(true, true);
-          setCardStatus("১০টা কার্ড এক PDF ফাইলে সাজানো হচ্ছে...");
+          setCardStatus("১১টা কার্ড এক PDF ফাইলে সাজানো হচ্ছে...");
           buildPhotoCardGrid();
           ensureCardAssets().then(function () {
             var data = collectCardData();
@@ -3649,7 +3849,7 @@
             return chain.then(function () { return makePdf(images); });
           }).then(function (pdf) {
             saveBlob(pdf, "bornstory-cards.pdf");
-            setCardStatus("PDF ফাইলটা ডাউনলোড হয়েছে। প্রতি পেজে ১টা করে মোট ১০টা কার্ড আছে।");
+            setCardStatus("PDF ফাইলটা ডাউনলোড হয়েছে। প্রতি পেজে ১টা করে মোট ১১টা কার্ড আছে।");
           }).catch(function () {
             setCardStatus("PDF ডাউনলোড হয়নি। ZIP ফাইলে বা কার্ডগুলো একটা একটা করে ডাউনলোড করুন।");
           }).then(function () {
@@ -3693,7 +3893,7 @@
           if (!birth || sharingAll) return;
           sharingAll = true;
           if (el.shareAllBtn) el.shareAllBtn.disabled = true;
-          setCardStatus("১০টা কার্ড শেয়ারের জন্য সাজানো হচ্ছে...");
+          setCardStatus("১১টা কার্ড শেয়ারের জন্য সাজানো হচ্ছে...");
           prepareCards(true).then(function (prepared) {
             return attemptShare(prepared.files, prepared.caption, "BornStory ফটোকার্ড")
               .then(function (result) {
@@ -3710,7 +3910,7 @@
                   return null;
                 }
                 /* No direct image sharing here, so hand over the caption
-                   on the clipboard and download the ten images one by
+                   on the clipboard and download the eleven images one by
                    one as separate PNG files. */
                 var lead = result === "failed"
                   ? "সরাসরি শেয়ার করা যায়নি। "
@@ -3793,7 +3993,7 @@
         /* ---------- Full screen preview, one card at a time ----------
            Tapping a card or its preview button opens the preview. Swipe,
            the arrow buttons, the dots and the keyboard arrows move
-           between the ten cards, wrapping around at both ends. The
+           between the eleven cards, wrapping around at both ends. The
            preview copies the drawn card canvas, so it always shows
            exactly the image that downloads. Its share and download
            buttons act on the card on screen and report inside the
