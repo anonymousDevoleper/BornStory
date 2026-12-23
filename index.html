@@ -316,6 +316,8 @@
       .total-card .label{font-size:.9rem;font-weight:600;color:var(--muted)}
       .total-card .value{font-weight:700;font-size:1.72rem;line-height:1.3;overflow-wrap:break-word;min-width:0}
       .total-card .extra{font-size:.86rem;color:var(--muted)}
+      .total-card .words{font-size:.78rem;line-height:1.45;font-weight:600;color:var(--ink);opacity:.82;margin:2px 0 4px;overflow-wrap:break-word}
+      .total-card.wide .words{color:#eafff6;font-size:.85rem}
       .t-teal{background:var(--teal-soft)} .t-teal .value{color:var(--teal-dark)}
       .t-amber{background:var(--amber-soft)} .t-amber .value{color:var(--amber)}
       .t-sky{background:var(--sky-soft)} .t-sky .value{color:var(--sky)}
@@ -651,13 +653,13 @@
           </div>
           <p class="sec-sub">সেকেন্ড আর মিলিসেকেন্ডের হিসাব প্রতি মুহূর্তে বদলাচ্ছে।</p>
           <div class="totals num">
-            <div class="total-card t-teal"><div class="label">মোট মাস</div><div class="value" id="totMonths">০</div><div class="extra" id="totMonthsExtra"></div></div>
-            <div class="total-card t-amber"><div class="label">মোট সপ্তাহ</div><div class="value" id="totWeeks">০</div><div class="extra" id="totWeeksExtra"></div></div>
-            <div class="total-card t-sky"><div class="label">মোট দিন</div><div class="value" id="totDays">০</div><div class="extra" id="totDaysExtra"></div></div>
-            <div class="total-card t-coral"><div class="label">মোট ঘণ্টা</div><div class="value" id="totHours">০</div><div class="extra" id="totHoursExtra"></div></div>
-            <div class="total-card t-leaf"><div class="label">মোট মিনিট</div><div class="value" id="totMinutes">০</div><div class="extra" id="totMinutesExtra"></div></div>
-            <div class="total-card t-rose"><div class="label">মোট সেকেন্ড</div><div class="value" id="totSeconds">০</div><div class="extra">চলমান</div></div>
-            <div class="total-card wide"><div class="label">মোট মিলিসেকেন্ড</div><div class="value" id="totMs">০</div><div class="extra">জন্মের মুহূর্ত থেকে এখন পর্যন্ত, প্রতি মিলিসেকেন্ডে হালনাগাদ হচ্ছে</div></div>
+            <div class="total-card t-teal"><div class="label">মোট মাস</div><div class="value" id="totMonths">০</div><div class="words" id="totMonthsWords"></div><div class="extra" id="totMonthsExtra"></div></div>
+            <div class="total-card t-amber"><div class="label">মোট সপ্তাহ</div><div class="value" id="totWeeks">০</div><div class="words" id="totWeeksWords"></div><div class="extra" id="totWeeksExtra"></div></div>
+            <div class="total-card t-sky"><div class="label">মোট দিন</div><div class="value" id="totDays">০</div><div class="words" id="totDaysWords"></div><div class="extra" id="totDaysExtra"></div></div>
+            <div class="total-card t-coral"><div class="label">মোট ঘণ্টা</div><div class="value" id="totHours">০</div><div class="words" id="totHoursWords"></div><div class="extra" id="totHoursExtra"></div></div>
+            <div class="total-card t-leaf"><div class="label">মোট মিনিট</div><div class="value" id="totMinutes">০</div><div class="words" id="totMinutesWords"></div><div class="extra" id="totMinutesExtra"></div></div>
+            <div class="total-card t-rose"><div class="label">মোট সেকেন্ড</div><div class="value" id="totSeconds">০</div><div class="words" id="totSecondsWords"></div><div class="extra">চলমান</div></div>
+            <div class="total-card wide"><div class="label">মোট মিলিসেকেন্ড</div><div class="value" id="totMs">০</div><div class="words" id="totMsWords"></div><div class="extra">জন্মের মুহূর্ত থেকে এখন পর্যন্ত, প্রতি মিলিসেকেন্ডে হালনাগাদ হচ্ছে</div></div>
           </div>
         </section>
       </div>
